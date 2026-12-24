@@ -6,7 +6,7 @@ Subject: [PATCH] autosave the server map storage and persist last_id when a
 
 
 diff --git a/io/papermc/paper/threadedregions/RegionizedServer.java b/io/papermc/paper/threadedregions/RegionizedServer.java
-index 6f77d131f711f251be1772695cdcbbf42d0c51d4..cb3bfdd4b7ecce287d80af82a52ef74597ed6882 100644
+index cdaef3aabd3dfbe3de23dd096ea57deef3b986d3..131b42c863ee772abb15e225508fa3724f193f36 100644
 --- a/io/papermc/paper/threadedregions/RegionizedServer.java
 +++ b/io/papermc/paper/threadedregions/RegionizedServer.java
 @@ -39,6 +39,7 @@ public final class RegionizedServer {
@@ -17,7 +17,7 @@ index 6f77d131f711f251be1772695cdcbbf42d0c51d4..cb3bfdd4b7ecce287d80af82a52ef745
      private final CopyOnWriteArrayList<ServerLevel> worlds = new CopyOnWriteArrayList<>();
      private final CopyOnWriteArrayList<Connection> connections = new CopyOnWriteArrayList<>();
  
-@@ -511,17 +512,34 @@ public final class RegionizedServer {
+@@ -535,17 +536,34 @@ public final class RegionizedServer {
          }
      }
  
@@ -61,7 +61,7 @@ index 6f77d131f711f251be1772695cdcbbf42d0c51d4..cb3bfdd4b7ecce287d80af82a52ef745
      }
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index aac7e4d05508d978bcea494ed3f924d11d0e1a59..20eb361d26dfc2011ecaf7abe8617c592367e495 100644
+index 13a4558a47b4e6fd9b561b9f1a1926aaf3679180..084b2a0b1ae83ae212c44543d442f1777647e48e 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -3045,10 +3045,15 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

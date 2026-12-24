@@ -6,25 +6,10 @@ Subject: [PATCH] tell players about recipe changes on their own owner, once
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index b927d81414980f80c3e498d9989d16c2f23880a6..a1d4554085ecd1c42a3d34f0581b003c4bb6ef16 100644
+index 2c3ae6d8c2214f87980c434578f97a64a78b1288..a3f52b393e128023c71e75e75967a26f4b9684cf 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1752,8 +1752,12 @@ public abstract class PlayerList {
-         //     playerAdvancements.reload(this.server.getAdvancements());
-         // }
-         for (ServerPlayer player : this.players) {
--            player.getAdvancements().reload(this.server.getAdvancements());
--            player.getAdvancements().flushDirty(player, false); // CraftBukkit - trigger immediate flush of advancements
-+            // Lecithin start - a plugin reaches this from any owner; the progress maps belong to the player's region
-+            this.carpetAtPlayerOwner(player, owner -> {
-+            owner.getAdvancements().reload(this.server.getAdvancements());
-+            owner.getAdvancements().flushDirty(owner, false); // CraftBukkit - trigger immediate flush of advancements
-+            });
-+            // Lecithin end - a plugin reaches this from any owner; the progress maps belong to the player's region
-         }
-         // CraftBukkit end
- 
-@@ -1774,9 +1778,25 @@ public abstract class PlayerList {
+@@ -1778,9 +1778,25 @@ public abstract class PlayerList {
          );
  
          for (ServerPlayer player : this.players) {

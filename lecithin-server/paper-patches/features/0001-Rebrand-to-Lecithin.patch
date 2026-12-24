@@ -32,7 +32,7 @@ index ce97076bd642bff22c9fc10212e19f81327d7c5a..8f7a5bb2a20b8809ae1c8dc7b6dfad7e
                  metrics.addCustomChart(new Metrics.DrilldownPie("java_version", () -> {
                      Map<String, Map<String, Integer>> map = new HashMap<>();
 diff --git a/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java b/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
-index 37ca11405d4f77e3acf7fc3c175d1f9ced8f0f20..8a3534e4fe5a75c4aa8ec79e3ea6d74856536221 100644
+index 6012e946aff0fae423e48087b7c391f8e50455bf..3fa2c072d6d56ed39750d27b09bd4af63f1849da 100644
 --- a/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
 +++ b/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
 @@ -40,8 +40,8 @@ public class PaperVersionFetcher implements VersionFetcher {
@@ -44,7 +44,7 @@ index 37ca11405d4f77e3acf7fc3c175d1f9ced8f0f20..8a3534e4fe5a75c4aa8ec79e3ea6d748
 +    private static final String DOWNLOAD_PAGE = "https://github.com/LophineLabs/Lecithin"; // Lophine // Lecithin
 +    private static final String REPOSITORY = "LophineLabs/Lecithin"; // Lophine //Lecithin
      private static final ServerBuildInfo BUILD_INFO = ServerBuildInfo.buildInfo();
-     private static final String USER_AGENT = BUILD_INFO.brandName() + "/" + BUILD_INFO.asString(VERSION_SIMPLE) + " (https://papermc.io)";
+     private static final String USER_AGENT = BUILD_INFO.brandName() + "/" + BUILD_INFO.asString(VERSION_SIMPLE) + " (" + DOWNLOAD_PAGE + ")";
      private static final Gson GSON = new Gson();
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java b/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
 index 883cb95cb4ef72e40af7073f76fc2f3219a51127..12f43a8acf95daa96894c73e0e6a88ce3b31777c 100644
@@ -80,15 +80,15 @@ index 883cb95cb4ef72e40af7073f76fc2f3219a51127..12f43a8acf95daa96894c73e0e6a88ce
  
      @Override
 diff --git a/src/main/java/org/spigotmc/WatchdogThread.java b/src/main/java/org/spigotmc/WatchdogThread.java
-index f5462b42c8231a5cf58a24e5fc5dc77bd550eb0a..f19e3b2132fea7b79e952549eb9a4e5a4e6f9446 100644
+index 3c8f5c984d0dff86bbd969ad2a3d652ac481cbdf..a5f3e1588ef6b0190c98b87727f21374b99ccd04 100644
 --- a/src/main/java/org/spigotmc/WatchdogThread.java
 +++ b/src/main/java/org/spigotmc/WatchdogThread.java
-@@ -81,7 +81,7 @@ public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThre
+@@ -80,7 +80,7 @@ public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThre
+                     logger.log(Level.SEVERE, "\t *Especially* if it looks like HTTP or MySQL operations are occurring");
                      logger.log(Level.SEVERE, "If you see a world save or edit, then it means you did far more than your server can handle at once");
                      logger.log(Level.SEVERE, "\t If this is the case, consider increasing timeout-time in spigot.yml but note that this will replace the crash with LARGE lag spikes");
-                     logger.log(Level.SEVERE, "DO NOT REPORT THIS TO PAPER!");
--                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Lophine bug, please report this to https://github.com/LophineLabs/Lophine/issues");
-+                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Lecithin bug, please report this to https://github.com/LophineLabs/Lecithin/issues");
+-                    logger.log(Level.SEVERE, "If the thread dump points to a Lophine issue, report it to https://github.com/LophineLabs/Lophine/issues");
++                    logger.log(Level.SEVERE, "If the thread dump points to a Lecithin issue, report it to https://github.com/LophineLabs/Lecithin/issues"); // Lecithin - report fork issues to this repository
                      logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");
-                     logger.log(Level.SEVERE, "Server version: " + Bukkit.getServer().getVersion());
+                     logger.log(Level.SEVERE, "Lophine server version: " + Bukkit.getServer().getVersion());
  

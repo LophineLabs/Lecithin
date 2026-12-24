@@ -16,7 +16,7 @@ logs, and the last-chance save of fake players whose removal did not finish
 stay as they are; only their deadline comes from CarpetShutdownGate.
 
 diff --git a/src/main/java/carpet/script/external/ScarpetNativeRemovals.java b/src/main/java/carpet/script/external/ScarpetNativeRemovals.java
-index 8318c118f92545235e5201a217d852e5b022f487..348a0fb11e4813a9c1ffd461d422c745c4e61cf2 100644
+index 9cac91e27f847805e396195f1999f245229903f7..1bbb6d5f7480a2780061a0a42fde6a54b0f436c9 100644
 --- a/src/main/java/carpet/script/external/ScarpetNativeRemovals.java
 +++ b/src/main/java/carpet/script/external/ScarpetNativeRemovals.java
 @@ -18,12 +18,55 @@ import java.util.concurrent.atomic.AtomicBoolean;
@@ -76,18 +76,18 @@ index 8318c118f92545235e5201a217d852e5b022f487..348a0fb11e4813a9c1ffd461d422c745
      private static final class Plan {
          final Entity entity;
          final MinecraftServer server;
-@@ -81,8 +124,8 @@ public final class ScarpetNativeRemovals {
-      * Includes leave observers and inventory admission before the physical Entity.remove head.
+@@ -82,8 +125,8 @@ public final class ScarpetNativeRemovals {
       */
      public static <T> CompletableFuture<T> trackCaller(MinecraftServer server, CompletableFuture<T> actual) {
+         if (actual.isDone()) return actual;
 -        Set<CompletableFuture<?>> callers = CALLERS.computeIfAbsent(server, ignored -> java.util.concurrent.ConcurrentHashMap.newKeySet());
 -        callers.add(actual);
 +        Map<CompletableFuture<?>, Tracked> callers = CALLERS.computeIfAbsent(server, ignored -> new java.util.concurrent.ConcurrentHashMap<>());
 +        callers.put(actual, new Tracked(captureOrigin(), System.nanoTime()));
-         actual.whenComplete((value, failure) -> {
+         if (actual.isDone()) {
              callers.remove(actual);
-         });
-@@ -269,7 +312,7 @@ public final class ScarpetNativeRemovals {
+             return actual;
+@@ -274,7 +317,7 @@ public final class ScarpetNativeRemovals {
      public static CompletableFuture<Void> whenIdle(MinecraftServer server) {
          CompletableFuture<?>[] pending;
          synchronized (PENDING) {
@@ -96,7 +96,7 @@ index 8318c118f92545235e5201a217d852e5b022f487..348a0fb11e4813a9c1ffd461d422c745
              pending = java.util.stream.Stream.concat(callers.stream(), PENDING.values().stream()
                              .filter(plan -> plan.server == server && !plan.completed.isDone()).map(plan -> plan.completed))
                      .filter(future -> !future.isDone()).distinct().toArray(CompletableFuture[]::new);
-@@ -277,7 +320,7 @@ public final class ScarpetNativeRemovals {
+@@ -282,7 +325,7 @@ public final class ScarpetNativeRemovals {
          return CompletableFuture.allOf(pending).handle((ignored, failure) -> null).thenCompose(ignored -> {
              synchronized (PENDING) {
                  if (PENDING.values().stream().noneMatch(plan -> plan.server == server && !plan.completed.isDone())
@@ -105,7 +105,7 @@ index 8318c118f92545235e5201a217d852e5b022f487..348a0fb11e4813a9c1ffd461d422c745
                      return CompletableFuture.completedFuture(null);
              }
              return whenIdle(server);
-@@ -291,7 +334,7 @@ public final class ScarpetNativeRemovals {
+@@ -296,7 +339,7 @@ public final class ScarpetNativeRemovals {
          synchronized (PENDING) {
              var open = PENDING.values().stream().filter(plan -> plan.server == server && !plan.completed.isDone()).toList();
              var sample = open.stream().limit(5L).map(plan -> plan.description).toList();
@@ -115,10 +115,10 @@ index 8318c118f92545235e5201a217d852e5b022f487..348a0fb11e4813a9c1ffd461d422c745
                      + (sample.isEmpty() ? "" : "{" + String.join(", ", sample)
                      + (open.size() > sample.size() ? ", ..." : "") + "}")
 diff --git a/src/main/java/carpet/script/external/ScarpetNativeWork.java b/src/main/java/carpet/script/external/ScarpetNativeWork.java
-index 6262a101c86eff2db43fa4ab2e7908409010a754..8ec71178c5302946b24bf165935fccc016c29d3f 100644
+index e0a0590ac7712c39f4c591cc8b29d3a5ca25424a..1c85b9190bc1b28c8d7566ee93517f125ac3487a 100644
 --- a/src/main/java/carpet/script/external/ScarpetNativeWork.java
 +++ b/src/main/java/carpet/script/external/ScarpetNativeWork.java
-@@ -181,6 +181,7 @@ public final class ScarpetNativeWork {
+@@ -262,6 +262,7 @@ public final class ScarpetNativeWork {
       * Pause ordinary world/input producers while actual actor continuations are still drained.
       */
      public static void beginDrain(net.minecraft.server.MinecraftServer server) {
@@ -126,8 +126,8 @@ index 6262a101c86eff2db43fa4ab2e7908409010a754..8ec71178c5302946b24bf165935fccc0
          DRAINING.put(server, Boolean.TRUE);
          fun.bm.lophine.carpet.org.OrgPlayerInventoryMenus.beginDrain(server);
          fun.bm.lophine.carpet.CarpetPlayerBirths.beginDrain(server);
-@@ -242,6 +243,21 @@ public final class ScarpetNativeWork {
-         return DEPENDENCIES.get(future);
+@@ -324,6 +325,21 @@ public final class ScarpetNativeWork {
+         return future == null ? null : DEPENDENCIES.get(future);
      }
  
 +    /**
@@ -146,8 +146,8 @@ index 6262a101c86eff2db43fa4ab2e7908409010a754..8ec71178c5302946b24bf165935fccc0
 +    }
 +
      public static void aliasDependency(CompletableFuture<?> alias, CompletableFuture<?> original) {
+         if (alias == null || original == null || alias.isDone()) return;
          Token token = DEPENDENCIES.get(original);
-         if (token != null) DEPENDENCIES.put(alias, token);
 diff --git a/src/main/java/carpet/script/external/ScarpetOwnerWorkGate.java b/src/main/java/carpet/script/external/ScarpetOwnerWorkGate.java
 index 10f247844b79fea26e5237d3204edcf1a051e655..d72cf4328afd1b4c383604d3b9769d7833469620 100644
 --- a/src/main/java/carpet/script/external/ScarpetOwnerWorkGate.java
@@ -236,7 +236,7 @@ index 10f247844b79fea26e5237d3204edcf1a051e655..d72cf4328afd1b4c383604d3b9769d78
          CompletableFuture<Void> resume = null;
          synchronized (this) {
 diff --git a/src/main/java/carpet/script/external/ScarpetPlayerInventoryGate.java b/src/main/java/carpet/script/external/ScarpetPlayerInventoryGate.java
-index afaa7134e6e7894e7f018ea4a0102880dc3d1390..bdb1c3d4d9ce6c5fa3c3b769f911bf125ec04034 100644
+index 9c4dbf9fa483e91757def7b648e01a826daacd73..3803a929fe7e2e274769aa08e45ab5e1785d52fd 100644
 --- a/src/main/java/carpet/script/external/ScarpetPlayerInventoryGate.java
 +++ b/src/main/java/carpet/script/external/ScarpetPlayerInventoryGate.java
 @@ -11,17 +11,24 @@ import java.util.function.Supplier;
@@ -362,10 +362,10 @@ index afaa7134e6e7894e7f018ea4a0102880dc3d1390..bdb1c3d4d9ce6c5fa3c3b769f911bf12
  
      public static AcceptedScope acceptedScope(ServerPlayer player) {
 diff --git a/src/main/java/fun/bm/lophine/carpet/CarpetFakePlayerManager.java b/src/main/java/fun/bm/lophine/carpet/CarpetFakePlayerManager.java
-index 4fdd0abe2a59c4d41ac2f523aeca02b708573253..88caa6199fd2436890963a947dcac85b34628fdb 100644
+index 446cef07ec618bfbfeeb938b8dcfe7d739319f62..a2793b3b864d9ed927b12cf595cdaa7878a54d84 100644
 --- a/src/main/java/fun/bm/lophine/carpet/CarpetFakePlayerManager.java
 +++ b/src/main/java/fun/bm/lophine/carpet/CarpetFakePlayerManager.java
-@@ -56,7 +56,7 @@ public final class CarpetFakePlayerManager {
+@@ -57,7 +57,7 @@ public final class CarpetFakePlayerManager {
      private static final Logger LOGGER = LogUtils.getLogger();
      // Folia keeps ticking while shutdown drains removals, so the drain is bounded like the Scarpet
      // shutdown phases. The save pass below is what keeps that bound from losing player state.
@@ -374,7 +374,7 @@ index 4fdd0abe2a59c4d41ac2f523aeca02b708573253..88caa6199fd2436890963a947dcac85b
      private static final long SHUTDOWN_REPORT_MILLIS = 5_000L;
      private static final long SHUTDOWN_SAVE_TIMEOUT_MILLIS = 10_000L;
      private final MinecraftServer server;
-@@ -488,7 +488,10 @@ public final class CarpetFakePlayerManager {
+@@ -491,7 +491,10 @@ public final class CarpetFakePlayerManager {
                      throw new IllegalStateException("Carpet player removal failed during shutdown");
          });
          if (shutdown.isDone()) {
@@ -386,7 +386,7 @@ index 4fdd0abe2a59c4d41ac2f523aeca02b708573253..88caa6199fd2436890963a947dcac85b
              forceShutdown = true;
              return true;
          }
-@@ -510,22 +513,21 @@ public final class CarpetFakePlayerManager {
+@@ -513,22 +516,21 @@ public final class CarpetFakePlayerManager {
       * persists every player first, so the bound delays the halt instead of losing state or hanging.
       */
      private void carpetAwaitShutdownRemovals(List<ShutdownRemoval> removals) {
@@ -774,10 +774,10 @@ index 9ff3a9fc00ca0ea9d614d1a61c28c1694e0bcfa9..b1531fcde8e83d174306b236e6c0f7ca
                  // The cleanup and the native halt that follow still have to run, so this dedicated
                  // shutdown thread keeps the original join semantics of not restoring the interrupt.
 diff --git a/src/main/java/org/leavesmc/leaves/bot/BotList.java b/src/main/java/org/leavesmc/leaves/bot/BotList.java
-index 1ff85017974f461917d31d8d3d0a25d569875511..e025cd06803af57a108e9670e709a8098becd066 100644
+index a82dfa8d7e6cb89a53b658601e8a5225ba9a514e..2a0f2975603775b0a97712c541558a602d5e6480 100644
 --- a/src/main/java/org/leavesmc/leaves/bot/BotList.java
 +++ b/src/main/java/org/leavesmc/leaves/bot/BotList.java
-@@ -419,16 +419,17 @@ public class BotList {
+@@ -425,16 +425,17 @@ public class BotList {
                      throw new IllegalStateException("Leaves player shutdown removal failed");
          });
          if (shutdown.isDone()) {

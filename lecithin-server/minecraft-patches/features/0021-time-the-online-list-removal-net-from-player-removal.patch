@@ -23,7 +23,7 @@ Divergence from Lophine: with the default 60 s, a ghost session whose removal
 can never run lasts up to 180 s instead of 10 s.
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index a1d4554085ecd1c42a3d34f0581b003c4bb6ef16..235bb26c2cb9bf0f1d71ceff39848911114ad272 100644
+index a3f52b393e128023c71e75e75967a26f4b9684cf..5583f2c011c9c2cba7e71382591dabb262c59a86 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -888,13 +888,19 @@ public abstract class PlayerList {

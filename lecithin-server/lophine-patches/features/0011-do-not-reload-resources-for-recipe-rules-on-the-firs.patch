@@ -6,10 +6,10 @@ Subject: [PATCH] do not reload resources for recipe rules on the first config
 
 
 diff --git a/src/main/java/fun/bm/lophine/carpet/config/modules/GeneralCompatConfig.java b/src/main/java/fun/bm/lophine/carpet/config/modules/GeneralCompatConfig.java
-index 1877d33aacc9a4d3a2fa35cd4366b69ea188c265..e3cc3b5d1ed6b2332e30a12280d31dab7504ba3e 100644
+index 1d54ad1783fba732bd497b24c22e30efd94ee24c..5e2f0c81576811137256b221da9c0b8cba4011bf 100644
 --- a/src/main/java/fun/bm/lophine/carpet/config/modules/GeneralCompatConfig.java
 +++ b/src/main/java/fun/bm/lophine/carpet/config/modules/GeneralCompatConfig.java
-@@ -1812,7 +1812,7 @@ public class GeneralCompatConfig {
+@@ -1815,7 +1815,7 @@ public class GeneralCompatConfig {
          fun.bm.lophine.carpet.ams.AmsFakePlayers.refresh();
          fun.bm.lophine.carpet.CarpetDistanceRuleLifecycle.refresh();
          fun.bm.lophine.carpet.CarpetInventoryRuleLifecycle.refresh();
@@ -18,7 +18,7 @@ index 1877d33aacc9a4d3a2fa35cd4366b69ea188c265..e3cc3b5d1ed6b2332e30a12280d31dab
          if (appliedStackableDiscounts == null || appliedStackableDiscounts != stackableDiscounts) {
              net.minecraft.world.entity.ai.gossip.GossipType.MINOR_POSITIVE.max = stackableDiscounts ? 200 : 25;
              net.minecraft.world.entity.ai.gossip.GossipType.MAJOR_POSITIVE.max = stackableDiscounts ? 100 : 20;
-@@ -1822,16 +1822,22 @@ public class GeneralCompatConfig {
+@@ -1825,16 +1825,22 @@ public class GeneralCompatConfig {
          if (!fun.bm.lophine.carpet.CarpetRuleChanges.isChanging()) CarpetProtocalDataBase.apply();
      }
  

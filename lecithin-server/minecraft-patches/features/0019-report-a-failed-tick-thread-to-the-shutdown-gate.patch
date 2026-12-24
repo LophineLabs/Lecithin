@@ -5,7 +5,7 @@ Subject: [PATCH] report a failed tick thread to the shutdown gate
 
 
 diff --git a/io/papermc/paper/threadedregions/TickRegionScheduler.java b/io/papermc/paper/threadedregions/TickRegionScheduler.java
-index 38d2bc0f6442c6e7df91e9284cba5d133151d211..ca7b4ff0b7f1d42301c52afbca2ef9945018f1b3 100644
+index 5247aff4dd0ca47cba041e8a00199ff4ef272b00..f5096cd5aedeafbbc433ab245db64951e29245c6 100644
 --- a/io/papermc/paper/threadedregions/TickRegionScheduler.java
 +++ b/io/papermc/paper/threadedregions/TickRegionScheduler.java
 @@ -340,11 +340,20 @@ public final class TickRegionScheduler {

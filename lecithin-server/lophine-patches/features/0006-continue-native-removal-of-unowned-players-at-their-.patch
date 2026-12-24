@@ -60,10 +60,10 @@ index 0000000000000000000000000000000000000000..ea1ef74f35fed58c7e9dbad7c2bf7573
 +    }
 +}
 diff --git a/src/main/java/carpet/script/external/ScarpetExplosionActors.java b/src/main/java/carpet/script/external/ScarpetExplosionActors.java
-index 49577585a582c6ac5d1b70d4e9d0f312467e2335..280254a18107130e0fd48ba41f4fb94d98697a9a 100644
+index 4ae3ca1b1a890305dea5d6b89250c905a12045c4..96f3b9cd7b48510274e269723df404e2a2c891b6 100644
 --- a/src/main/java/carpet/script/external/ScarpetExplosionActors.java
 +++ b/src/main/java/carpet/script/external/ScarpetExplosionActors.java
-@@ -102,6 +102,13 @@ public final class ScarpetExplosionActors {
+@@ -119,6 +119,13 @@ public final class ScarpetExplosionActors {
                      result.complete(unadmittedRetirement.get());
                  else retired(entity, captured, result, 0, later);
              };

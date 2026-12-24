@@ -27,7 +27,7 @@ one path with measured evidence; other getCurrentWorldData() dereferences have
 the same shape but no observed occurrence.
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 8f986069e7c1ebdad217704252a7489ceeb82626..aab5b8206dad5095bf94fb6bc365e6ca2fcce266 100644
+index 819ec9f31ec2ec6800a00ff58cd80d6374d3c6bc..06ea3b3b58ca102fcc1209a294e8f11a35739683 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -1,5 +1,6 @@

@@ -6,10 +6,10 @@ Subject: [PATCH] discard packets to disconnected players instead of failing
 
 
 diff --git a/src/main/java/fun/bm/lophine/carpet/ams/AmsNativeCommandEffects.java b/src/main/java/fun/bm/lophine/carpet/ams/AmsNativeCommandEffects.java
-index d728c66ba404ec5701bb8e5b742ea72a597cfdce..2fba1356df2613a1fae986c69ca13270cee04b25 100644
+index a14afad9b6220da6908f8de93103b26f30b86fa3..0763c35bbccc4b8d9c0ca8ff5d1fa3cd9197738d 100644
 --- a/src/main/java/fun/bm/lophine/carpet/ams/AmsNativeCommandEffects.java
 +++ b/src/main/java/fun/bm/lophine/carpet/ams/AmsNativeCommandEffects.java
-@@ -150,23 +150,30 @@ public final class AmsNativeCommandEffects {
+@@ -149,23 +149,30 @@ public final class AmsNativeCommandEffects {
                  actual.complete(null);
                  return actual;
              }
