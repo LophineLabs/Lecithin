@@ -5,7 +5,7 @@ Subject: [PATCH] bound native packet receipts the pipeline never acknowledges
 
 
 diff --git a/src/main/java/carpet/script/external/ScarpetDragonDeathContinuations.java b/src/main/java/carpet/script/external/ScarpetDragonDeathContinuations.java
-index 165187b79906a73ab247778cc7428aa12056ccb3..7cc6c749c374f8deb6edc0910bb7b5516e7ee7b5 100644
+index 761f7b13370b4399792af28a54c5e7c0cb53ef07..cd762da090ee8a408b4f88aa26f091859da49944 100644
 --- a/src/main/java/carpet/script/external/ScarpetDragonDeathContinuations.java
 +++ b/src/main/java/carpet/script/external/ScarpetDragonDeathContinuations.java
 @@ -335,22 +335,9 @@ public final class ScarpetDragonDeathContinuations {

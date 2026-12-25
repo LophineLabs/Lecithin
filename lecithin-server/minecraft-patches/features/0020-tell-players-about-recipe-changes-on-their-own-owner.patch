@@ -6,25 +6,10 @@ Subject: [PATCH] tell players about recipe changes on their own owner, once
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index b927d81414980f80c3e498d9989d16c2f23880a6..a1d4554085ecd1c42a3d34f0581b003c4bb6ef16 100644
+index d6a603c0759265d3d972909ddbbde43e14ce81bb..aa05ee639683046801d231f4e25f0a4d68b90bce 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1752,8 +1752,12 @@ public abstract class PlayerList {
-         //     playerAdvancements.reload(this.server.getAdvancements());
-         // }
-         for (ServerPlayer player : this.players) {
--            player.getAdvancements().reload(this.server.getAdvancements());
--            player.getAdvancements().flushDirty(player, false); // CraftBukkit - trigger immediate flush of advancements
-+            // Lecithin start - a plugin reaches this from any owner; the progress maps belong to the player's region
-+            this.carpetAtPlayerOwner(player, owner -> {
-+            owner.getAdvancements().reload(this.server.getAdvancements());
-+            owner.getAdvancements().flushDirty(owner, false); // CraftBukkit - trigger immediate flush of advancements
-+            });
-+            // Lecithin end - a plugin reaches this from any owner; the progress maps belong to the player's region
-         }
-         // CraftBukkit end
- 
-@@ -1774,9 +1778,25 @@ public abstract class PlayerList {
+@@ -1783,9 +1783,25 @@ public abstract class PlayerList {
          );
  
          for (ServerPlayer player : this.players) {
@@ -53,7 +38,7 @@ index b927d81414980f80c3e498d9989d16c2f23880a6..a1d4554085ecd1c42a3d34f0581b003c
 +    // Lecithin end - run player-owned reload work on the player's own owner
  }
 diff --git a/net/minecraft/world/item/crafting/RecipeManager.java b/net/minecraft/world/item/crafting/RecipeManager.java
-index 6f4c1f4f357f627a8353ad7b08978b89031db85d..519e731c46702ed3fdacbaa98197ccb3545271a3 100644
+index 610439ebc23896985f78e96547cb9dd60c42ed02..b9adfb54d564e207a15d66377a0a8c2a0070f08f 100644
 --- a/net/minecraft/world/item/crafting/RecipeManager.java
 +++ b/net/minecraft/world/item/crafting/RecipeManager.java
 @@ -206,8 +206,28 @@ public class RecipeManager implements RecipeAccess {

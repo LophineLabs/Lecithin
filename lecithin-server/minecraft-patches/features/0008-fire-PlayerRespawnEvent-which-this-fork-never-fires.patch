@@ -52,28 +52,28 @@ completes and a player who left is cleaned up by the normal disconnect path.
 Kill switch: event-config.respawn-event=false.
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index dbb10cf9168f9e9154ebb0053d1f0708a79b4c4e..508618a74d4e50293f8ca031218142580fc8879e 100644
+index 7df4c1479596b915a83b00f35099887509c0ef78..8ea3fda9661aefab4c765156ca7ad6d9aa3a4dee 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -1973,13 +1973,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2059,13 +2059,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          this.isChangingDimension = true;
          origin.removePlayerImmediately(this, RemovalReason.CHANGED_DIMENSION);
          if (!carpet.script.external.ScarpetNativeRemovals.thenOwner(this, () ->
--            this.carpetRespawnAfterRemoval(origin, originPos, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive))) {
--            this.carpetRespawnAfterRemoval(origin, originPos, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive);
-+            this.carpetRespawnAfterRemoval(origin, originPos, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive, reason))) { // Lecithin - PlayerRespawnEvent reports the reason
-+            this.carpetRespawnAfterRemoval(origin, originPos, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive, reason); // Lecithin - PlayerRespawnEvent reports the reason
+-            this.carpetRespawnAfterRemoval(origin, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive))) {
+-            this.carpetRespawnAfterRemoval(origin, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive);
++            this.carpetRespawnAfterRemoval(origin, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive, reason))) { // Lecithin - PlayerRespawnEvent reports the reason
++            this.carpetRespawnAfterRemoval(origin, respawnConfig, respawnWorld, finalRespawnCompleteCallback, passengerTree, alive, reason); // Lecithin - PlayerRespawnEvent reports the reason
          }
      }
  
-     private void carpetRespawnAfterRemoval(ServerLevel origin, Vec3 originPos, ServerPlayer.RespawnConfig respawnConfig, ServerLevel respawnWorld,
+     private void carpetRespawnAfterRemoval(ServerLevel origin, ServerPlayer.RespawnConfig respawnConfig, ServerLevel respawnWorld,
 -        java.util.function.Consumer<ServerPlayer> finalRespawnCompleteCallback, EntityTreeNode passengerTree, boolean alive) {
 +        java.util.function.Consumer<ServerPlayer> finalRespawnCompleteCallback, EntityTreeNode passengerTree, boolean alive,
 +        org.bukkit.event.player.PlayerRespawnEvent.RespawnReason reason) { // Lecithin - fire PlayerRespawnEvent, which needs the reason the caller was given
          // reset player if needed, only after removal from world
          if (!alive) {
              ServerPlayer.this.reset();
-@@ -1990,9 +1991,28 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2076,9 +2077,28 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          ca.spottedleaf.concurrentutil.completable.CallbackCompletable<org.bukkit.Location> spawnPosComplete =
              new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<>();
          boolean[] usedRespawnAnchor = new boolean[1];
@@ -102,7 +102,7 @@ index dbb10cf9168f9e9154ebb0053d1f0708a79b4c4e..508618a74d4e50293f8ca03121814258
              // update pos and velocity
              ServerPlayer.this.setPosRaw(spawnLoc.getX(), spawnLoc.getY(), spawnLoc.getZ());
              ServerPlayer.this.setYRot(spawnLoc.getYaw());
-@@ -2049,6 +2069,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2139,6 +2159,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                      ).orElse(null);
                      if (spawnPos == null) {
                          // no spawn
@@ -110,7 +110,7 @@ index dbb10cf9168f9e9154ebb0053d1f0708a79b4c4e..508618a74d4e50293f8ca03121814258
                          ServerPlayer.this.connection.send(
                              new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F)
                          );
-@@ -2063,6 +2084,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2153,6 +2174,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                      boolean isRespawnAnchor = respawnWorld.getBlockState(respawnConfig.respawnData.pos()).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR);
                      boolean isBed = respawnWorld.getBlockState(respawnConfig.respawnData.pos()).is(net.minecraft.tags.BlockTags.BEDS);
                      usedRespawnAnchor[0] = !alive && isRespawnAnchor;

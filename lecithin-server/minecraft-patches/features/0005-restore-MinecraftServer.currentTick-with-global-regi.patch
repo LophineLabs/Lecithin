@@ -12,10 +12,10 @@ successor here, so it is the single writer. volatile for the
 cross-thread readers the old plain int already had in practice.
 
 diff --git a/io/papermc/paper/threadedregions/RegionizedServer.java b/io/papermc/paper/threadedregions/RegionizedServer.java
-index 07b5f434e98937595790b3598357ca32385f41a3..f6ea3d5d2f3e051f8e5c95c1ab9985a8c5a103ba 100644
+index e4ac582c23db2c1f6ad6b8932a03cd9660856a16..aae626bc5b89a6ebe68ba3a43ba5dec516b72264 100644
 --- a/io/papermc/paper/threadedregions/RegionizedServer.java
 +++ b/io/papermc/paper/threadedregions/RegionizedServer.java
-@@ -238,12 +238,14 @@ public final class RegionizedServer {
+@@ -260,12 +260,14 @@ public final class RegionizedServer {
      private long lastServerStatus;
      private long tickCount;
  
@@ -31,10 +31,10 @@ index 07b5f434e98937595790b3598357ca32385f41a3..f6ea3d5d2f3e051f8e5c95c1ab9985a8
          // Luminol start - Add a config to enable tick command
          if (fun.bm.lophine.carpet.config.modules.GeneralCompatConfig.tickCommandEnabled()) { // Lophine - redirect
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 15ea3db109f248df7810ef525e404d0bffe8cb94..c730dcc618fb9ff30f8614da59689c5db15aec66 100644
+index 63aab02f437778d3fc4c7d2855205f82f0ec07a0..7ad0f84e22566ee46523d7e416e7bc8179d5b5c4 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -315,7 +315,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -318,7 +318,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      public org.bukkit.craftbukkit.CraftServer server;
      public joptsimple.OptionSet options;
      public org.bukkit.command.ConsoleCommandSender console;

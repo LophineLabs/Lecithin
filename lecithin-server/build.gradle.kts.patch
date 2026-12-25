@@ -1,9 +1,9 @@
 --- a/lophine/lophine-server/build.gradle.kts
 +++ b/lophine/lophine-server/build.gradle.kts
-@@ -72,7 +_,29 @@
+@@ -73,7 +_,29 @@
+             outputDir = rootDirectory.dir("folia-server")
          }
      }
- 
 -    activeFork = lophine
 +    val lecithin = forks.register("lecithin") {
 +        forks = lophine
@@ -30,25 +30,24 @@
 +    activeFork = lecithin
  
  
-     updatingMinecraft {
-@@ -154,12 +_,16 @@
-         resources { srcDir("../paper-server/src/main/resources") }
-         java { srcDir("../folia-server/src/main/java") }
-         resources { srcDir("../folia-server/src/main/resources") }
-+        java { srcDir("../lophine-server/src/main/java") }
-+        resources { srcDir("../lophine-server/src/main/resources") }
-     }
-     test {
-         java { srcDir("../paper-server/src/test/java") }
-         resources { srcDir("../paper-server/src/test/resources") }
-         java { srcDir("../folia-server/src/test/java") }
-         resources { srcDir("../folia-server/src/test/resources") }
-+        java { srcDir("../lophine-server/src/test/java") }
-+        resources { srcDir("../lophine-server/src/test/resources") }
-     }
+     //updatingMinecraft {
+@@ -153,6 +_,15 @@
+ sourceSets {
+     main { java { srcDir("../paper-server/src/main/java") }; resources { srcDir("../paper-server/src/main/resources") }; java { srcDir("../folia-server/src/main/java") }; resources { srcDir("../folia-server/src/main/resources") }}
+     test { java { srcDir("../paper-server/src/test/java") }; resources { srcDir("../paper-server/src/test/resources") }; java { srcDir("../folia-server/src/test/java") }; resources { srcDir("../folia-server/src/test/resources") } }
++    // Lecithin - append the fork's sources without replacing the inherited source directories
++    main {
++        java.srcDir("../lophine-server/src/main/java")
++        resources.srcDir("../lophine-server/src/main/resources")
++    }
++    test {
++        java.srcDir("../lophine-server/src/test/java")
++        resources.srcDir("../lophine-server/src/test/resources")
++    }
  }
- val log4jPlugins = sourceSets.create("log4jPlugins") {
-@@ -187,7 +_,7 @@
+ configurations.consumable("runtimeConfiguration") {
+     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+@@ -171,7 +_,7 @@
  }
  
  dependencies {
@@ -57,7 +56,7 @@
      // Lophine start - Dependenices insert
      implementation("net.objecthunter:exp4j:0.4.8")
      implementation("com.electronwill.night-config:toml:3.8.4") // Night config
-@@ -276,14 +_,14 @@
+@@ -250,14 +_,14 @@
              && providers.environmentVariable("GITHUB_HEAD_REF").orElse("").get().isEmpty()
          attributes(
              "Main-Class" to "org.bukkit.craftbukkit.Main",

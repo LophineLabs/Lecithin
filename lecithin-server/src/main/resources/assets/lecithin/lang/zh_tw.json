@@ -14,7 +14,6 @@
   "lecithin.compat-config.legacy-owner-bound-entries.comment": "在 Legacy Paper Runtime 內，擁有區域或全域世界狀態的執行緒對舊插件的同步進入（監聽器、指令、服務呼叫），\n會等該插件的 domain 空出來後在自己的執行緒上執行，不再交給正在等待、卻不擁有該事件世界狀態的 domain 持有者\n（legacy lane 或另一個區域）代跑。只有持有者本身直接或經由其他等待中的執行緒在等呼叫者時，才由持有者接手：\n這種重入是避免呼叫循環死結所必需的。關閉後所有競爭中的進入點都會交給等待中的持有者，與以前相同。",
   "lecithin.compat-config.packet-receipt-timeout-millis.comment": "Carpet 原生封包回執（凋零誕生音效、AMS／TIS 指令封包）在連線仍開著時，等待網路管線確認寫入的上限（毫秒）。\n插件的 channel handler 可能永遠不完成寫入回呼，等它的工作就不會繼續，例如剛召喚的凋零一直無敵、不動。\n逾時後視為已送出，並對每位玩家、每種封包只記錄一次；封包仍由 Netty 依序寫出。寫入失敗或玩家斷線仍會立即結束等待。\n0 或以下取消上限，改回等待寫入完成或斷線（舊行為）。",
   "lecithin.compat-config.paper-lib-environment.comment": "修正部分插件內嵌 PaperLib 在新版伺服器版本上的平台判斷，讓它選用適合目前環境的非同步區塊與傳送處理。\n不會修改 Bukkit.getVersion() 或插件內的 PaperLib 程式碼。",
-  "lecithin.compat-config.permission-locking.comment": "補上 PaperPermissionManager 部分操作缺少的同步處理，避免啟動或權限註冊時的並行競爭。",
   "lecithin.compat-config.player-removal-timeout-seconds.comment": "已斷線玩家離開玩家名單前，等待該玩家原生工作的上限（秒）。\n等待期間名字仍被占用，重新登入都會被當成重複登入擋下。\n逾時後會在 log 指出卡住的工作，並在玩家的 owner 上照常移除，包含退出事件與存檔。\n若連這次移除都無法執行，會在本上限的三倍時把玩家移出名單，不觸發退出事件、不存檔，並在 log 指出等待的工作；\nLophine 固定 10 秒就移出，會截斷上述步驟。\n0 或以下取消上限，也一併取消這個最後移出。",
   "lecithin.compat-config.region-read-diagnostics.comment": "改善跨區域方塊讀取失敗時的錯誤資訊，顯示實際的執行緒脈絡、世界與座標。\n只改變診斷資訊，不放寬讀取限制。",
   "lecithin.compat-config.respawn-location-lookup.comment": "當目前執行緒無法安全讀取玩家的重生世界時，改用玩家已儲存的重生位置，避免跨世界查詢直接失敗。\n這個位置未重新驗證，床或重生點已失效時仍可能回傳舊位置。",

@@ -126,7 +126,7 @@ index 998706b4be25eac6bc02f87a041d012b4ba8564b..fad69345c86c3977be13d0541d98a2a0
  
              // Flush async appender before unloading, avoids issues when a log message with class context
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
-index d00572a4db484588765cd9b08c443cd412628639..ea5ba87aad6c55c29c71d7ca710688abee607b05 100644
+index 7bb2183e7f398fa49784bfd5f51f3de12c865dbb..8a10249a9a31088e68667b0dfa5f002da9d8d6f6 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
 @@ -117,6 +117,9 @@ public class CraftChunk implements Chunk {
@@ -151,10 +151,10 @@ index d00572a4db484588765cd9b08c443cd412628639..ea5ba87aad6c55c29c71d7ca710688ab
  
          LevelChunkSection[] cs = chunk.getSections();
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index d5e0b341b2a230d7d205237295604296342ec15f..1c12f53255a931a10f1d919a195692a117896f07 100644
+index b85f5cc7ef87e23ba8880ee13c08da3533d0cdf5..169e1819dbb712d2648be4f5312be15347990d6b 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -1367,6 +1367,10 @@ public final class CraftServer implements Server {
+@@ -1292,6 +1292,10 @@ public final class CraftServer implements Server {
              return false;
          }
  
@@ -166,10 +166,10 @@ index d5e0b341b2a230d7d205237295604296342ec15f..1c12f53255a931a10f1d919a195692a1
              return false;
          }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 18aea59281c5df5435b7358532a61e96c7231055..44cef7a15cb1bb4252d827292c63c0ad6a93c4c3 100644
+index b189e692203f4bd9c0ef2d64e3d35b552bc51eca..8579bcf338e86c14053127a0e5b19f415c252692 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -377,6 +377,9 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -365,6 +365,9 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public Chunk getChunkAt(int x, int z) {
@@ -177,13 +177,13 @@ index 18aea59281c5df5435b7358532a61e96c7231055..44cef7a15cb1bb4252d827292c63c0ad
 +            return fun.bm.lecithin.compat.legacy.LegacyOwnerOperations.region(this.world,x,z,() -> this.getChunkAt(x,z));
 +        }
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), x, z, "Async chunk retrieval"); // Folia - region threading
-         warnUnsafeChunk("getting a faraway chunk", x, z); // Paper
+         warnUnsafeChunk("getting a faraway chunk", x, z);
          net.minecraft.world.level.chunk.LevelChunk chunk = (net.minecraft.world.level.chunk.LevelChunk) this.world.getChunk(x, z, ChunkStatus.FULL, true);
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-index 6c5a83ed95c54cb64aebfee7c44479ef204277b6..47e74e60bfdb6ec8ce6daa2d717de0bf8f7995a4 100644
+index e3fa9b0df655cad16c331450ba6aa7a085295ccb..3b8b37e5d1875a57c41c31b5fe9d57f562213c39 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-@@ -81,6 +81,9 @@ public class CraftBlock implements Block {
+@@ -83,6 +83,9 @@ public class CraftBlock implements Block {
      }
  
      public net.minecraft.world.level.block.state.BlockState getBlockState() {
@@ -193,7 +193,7 @@ index 6c5a83ed95c54cb64aebfee7c44479ef204277b6..47e74e60bfdb6ec8ce6daa2d717de0bf
          // Folia start - region threading
          if (this.level instanceof ServerLevel serverWorld) {
              // Lecithin start - serve a read-only lookup from a resident chunk instead of refusing it
-@@ -211,6 +214,11 @@ public class CraftBlock implements Block {
+@@ -213,6 +216,11 @@ public class CraftBlock implements Block {
      }
  
      public static boolean setBlockState(LevelAccessor level, BlockPos pos, net.minecraft.world.level.block.state.BlockState newState, boolean applyPhysics) {
@@ -275,10 +275,10 @@ index df2f4d75bb0d9bc0e1cf24d0b51b6c934d6b0f11..4768951cb2cd4b519621d0a2acac6910
              this.getHandle().inventory,
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.BODY),
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index ab81ad9eff1549a6030b0693d48fdd9de9fb4f65..fe3871bc22406fa6a6cf805d301ce981ba0b78fc 100644
+index c4fcfbbb0bc73637c8a7b76f67e12ef43876ebfb..bbaf3bfe22c7cbeaf73fe20a0ac9cb51be94b43e 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -686,21 +686,35 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -717,21 +717,35 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      @Override
      public void setMetadata(String metadataKey, MetadataValue newMetadataValue) {
@@ -314,7 +314,7 @@ index ab81ad9eff1549a6030b0693d48fdd9de9fb4f65..fe3871bc22406fa6a6cf805d301ce981
          this.server.getEntityMetadata().removeMetadata(this, metadataKey, owningPlugin);
      }
  
-@@ -796,6 +810,10 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -827,6 +841,10 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      @Override
      public boolean isVisibleByDefault() {
@@ -340,10 +340,10 @@ index 030ab40d2727b4d808ccc5a9003152029cf46b1d..d4511ab5612fbed2c60661f553a07086
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.BODY),
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.SADDLE)
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-index 36f681809dde7936cc03d8164c1d9a1d6853304d..b6bce8a785ac871b35e33d985b3571d096d5a060 100644
+index 210ea9a2e192a53bafe8803c45edbc26f9ed4b3c..7558827744cf0574ae7c866c94cc0fb8b39a333b 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-@@ -508,6 +508,9 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -510,6 +510,9 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
      @Override
      public boolean addPotionEffect(PotionEffect effect) {
@@ -353,7 +353,7 @@ index 36f681809dde7936cc03d8164c1d9a1d6853304d..b6bce8a785ac871b35e33d985b3571d0
          org.spigotmc.AsyncCatcher.catchOp("effect add"); // Paper
          return this.getHandle().addEffect(org.bukkit.craftbukkit.potion.CraftPotionUtil.fromBukkit(effect), EntityPotionEffectEvent.Cause.PLUGIN); // Paper - Don't ignore icon
      }
-@@ -523,17 +526,27 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -525,17 +528,27 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
      @Override
      public boolean hasPotionEffect(PotionEffectType type) {
@@ -396,10 +396,10 @@ index 31e8295128ccd9305ad1b5dd37b829539d7c78fb..6a320939c78583bd1ebb7a425eecd556
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.BODY),
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.SADDLE)
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 4e2ca72d1b3cf16ee37b56bb85efbfc554d8b36f..8704bf06f324dc5d7377194d75d5f9b09ad9a41a 100644
+index 0f34684ae4fadffb1d9908a39338aea0e991ce65..531561b6df4847733f0c9ea381d41f114510d4e5 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -1401,12 +1401,19 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1400,12 +1400,19 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public void setSleepingIgnored(boolean isSleeping) {
@@ -419,7 +419,7 @@ index 4e2ca72d1b3cf16ee37b56bb85efbfc554d8b36f..8704bf06f324dc5d7377194d75d5f9b0
          return this.getHandle().fauxSleeping;
      }
  
-@@ -1892,6 +1899,10 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1891,6 +1898,10 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      }
  
      private void hideEntity0(@Nullable Plugin plugin, org.bukkit.entity.Entity entity) {
@@ -430,7 +430,7 @@ index 4e2ca72d1b3cf16ee37b56bb85efbfc554d8b36f..8704bf06f324dc5d7377194d75d5f9b0
          Preconditions.checkArgument(entity != null, "Entity hidden cannot be null");
          if (this.getHandle().connection == null) return;
          if (this.equals(entity)) return;
-@@ -1926,12 +1937,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1925,12 +1936,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      private void untrackAndHideEntity(org.bukkit.entity.Entity entity) {
          // Remove this entity from the hidden player's EntityTrackerEntry
          // Paper start
@@ -455,7 +455,7 @@ index 4e2ca72d1b3cf16ee37b56bb85efbfc554d8b36f..8704bf06f324dc5d7377194d75d5f9b0
          // Paper end
          ChunkMap tracker = ((ServerLevel) this.getHandle().level()).getChunkSource().chunkMap;
          ChunkMap.TrackedEntity entry = other.moonrise$getTrackedEntity(); // Folia - region threading
-@@ -1974,6 +1996,10 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1973,6 +1995,10 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      }
  
      private void showEntity0(@Nullable Plugin plugin, org.bukkit.entity.Entity entity) {
@@ -466,7 +466,7 @@ index 4e2ca72d1b3cf16ee37b56bb85efbfc554d8b36f..8704bf06f324dc5d7377194d75d5f9b0
          Preconditions.checkArgument(entity != null, "Entity show cannot be null");
          if (this.getHandle().connection == null) return;
          if (this.equals(entity)) return;
-@@ -2009,6 +2035,32 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -2008,6 +2034,32 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      }
  
      private void trackAndShowEntity(org.bukkit.entity.Entity entity, final @Nullable UUID uuidOverride) {
@@ -499,7 +499,7 @@ index 4e2ca72d1b3cf16ee37b56bb85efbfc554d8b36f..8704bf06f324dc5d7377194d75d5f9b0
          ChunkMap tracker = this.getHandle().level().getChunkSource().chunkMap;
          Entity other = ((CraftEntity) entity).getHandle();
  
-@@ -2114,6 +2166,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -2113,6 +2165,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public boolean canSee(org.bukkit.entity.Entity entity) {

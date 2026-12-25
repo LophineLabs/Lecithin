@@ -30,10 +30,10 @@ a teleport Paper would also have reported, and no Bukkit API overload produces
 UNKNOWN by default.
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 4a7cf46b46b7fe054dfc214301d1539a35025ad6..69c4bb50c27f0b29080483974126c75b00703e65 100644
+index d951d55c0b024622f0f7d1ffc4044d466d723a20..bcf16c5ece99fe37362f16c9d53fc9b3ba117c30 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -4660,6 +4660,17 @@ public abstract class Entity
+@@ -4701,6 +4701,17 @@ public abstract class Entity
                          node.root.postChangeDimension();
                      }
  
@@ -51,7 +51,7 @@ index 4a7cf46b46b7fe054dfc214301d1539a35025ad6..69c4bb50c27f0b29080483974126c75b
                      if (teleportComplete != null) {
                          teleportComplete.accept(Entity.this);
                      }
-@@ -4839,12 +4850,29 @@ public abstract class Entity
+@@ -4881,12 +4892,29 @@ public abstract class Entity
              }
          }
  

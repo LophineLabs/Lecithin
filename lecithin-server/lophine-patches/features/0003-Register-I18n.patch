@@ -5,14 +5,14 @@ Subject: [PATCH] Register I18n
 
 
 diff --git a/src/main/java/fun/bm/lophine/utils/ServerI18nUtil.java b/src/main/java/fun/bm/lophine/utils/ServerI18nUtil.java
-index 86598edcdcafe6c549057896d5274a940f784a08..04755f64c20a8fa6b8eac9186dc9bd7ab1976bcd 100644
+index afdd6e711bf87843ae69049e9f4e76dfb2b0afb3..c200981ccc2d0ec769585234c434dcf02c91fec4 100644
 --- a/src/main/java/fun/bm/lophine/utils/ServerI18nUtil.java
 +++ b/src/main/java/fun/bm/lophine/utils/ServerI18nUtil.java
-@@ -63,6 +63,7 @@ public class ServerI18nUtil {
-     private static Set<String> register() {
-         Set<String> paths = new HashSet<>();
-         register(paths, "assets/lophine/lang", "assets/lophine/markdown");
-+        register(paths, "assets/lecithin/lang", null); // Lecithin - add self lang file
-         return Set.copyOf(paths);
+@@ -69,6 +69,7 @@ public class ServerI18nUtil {
+     private static Map<String, Pair<String, List<String>>> register() {
+         Map<String, Pair<String, List<String>>> paths = new HashMap<>();
+         register(paths, "lophine", "assets/lophine/lang", "assets/lophine/markdown", List.of("zh_cn", "en_us"));
++        register(paths, "lecithin", "assets/lecithin/lang", null, List.of("en_us")); // Lecithin - register the bundled language files
+         return Map.copyOf(paths);
      }
  

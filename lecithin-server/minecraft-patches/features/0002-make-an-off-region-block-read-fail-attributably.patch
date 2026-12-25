@@ -27,17 +27,17 @@ one path with measured evidence; other getCurrentWorldData() dereferences have
 the same shape but no observed occurrence.
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 8f986069e7c1ebdad217704252a7489ceeb82626..aab5b8206dad5095bf94fb6bc365e6ca2fcce266 100644
+index f8c4e51b76e48e052fb94e7372c186259aa8f2f5..f5ef2b6fbd8c6098e26e61c754cec34e6c06ca36 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -1,5 +1,6 @@
  package net.minecraft.world.level;
  
 +import ca.spottedleaf.moonrise.common.util.TickThread;
- import com.google.common.collect.Lists;
  import com.mojang.serialization.Codec;
  import java.io.IOException;
-@@ -1019,6 +1020,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+ import java.util.ArrayList;
+@@ -1009,6 +1010,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      @Override
      @Nullable
      public final BlockState getBlockStateIfLoaded(BlockPos pos) {

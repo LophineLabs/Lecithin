@@ -5,7 +5,7 @@ Subject: [PATCH] Bound the item merge scan cost for dense unmergable piles
 
 
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index c1e799350a4b87d00767a3255e4ca71231789bff..d68b1430ed4ad7167037995f131313cf5465e0e9 100644
+index 04ce510d8e81dba2f76271d7ba7b79a95aa3bb22..8ecd5052a086310f15a789d2218c442844b18afd 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -55,6 +55,10 @@ public class ItemEntity extends Entity implements TraceableEntity, net.caffeinem
@@ -45,7 +45,7 @@ index c1e799350a4b87d00767a3255e4ca71231789bff..d68b1430ed4ad7167037995f131313cf
              }
 +            // Lecithin end - bound the item merge scan cost
  
-             if (this.age != -32768) {
+             if (this.age != INFINITE_LIFETIME) {
                  this.age++;
 @@ -256,11 +274,44 @@ public class ItemEntity extends Entity implements TraceableEntity, net.caffeinem
          this.setDeltaMovement(movement.x * multiplier, movement.y + (movement.y < 0.06F ? 5.0E-4F : 0.0F), movement.z * multiplier);
@@ -55,7 +55,7 @@ index c1e799350a4b87d00767a3255e4ca71231789bff..d68b1430ed4ad7167037995f131313cf
 +    private boolean mergeWithNeighbours() { // Lecithin - bound the item merge scan cost: report whether anything merged
 +        boolean mergedAny = false; // Lecithin - bound the item merge scan cost
          if (this.isMergable()) {
-             double radius = this.level().spigotConfig.itemMerge; // Spigot
+             double radius = this.level().paperConfig().entities.behavior.mergeRadius.item; // Spigot
 -            for (ItemEntity entity : this.level()
 -                .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(radius, this.level().paperConfig().entities.behavior.onlyMergeItemsHorizontally ? 0 : radius - 0.5D, radius), other -> other != this && other.isMergable())) { // Spigot // Paper - configuration to only merge items horizontally
 +            // Lecithin start - bound the item merge scan cost: only collect candidates that can really merge, and only as many as could
@@ -118,7 +118,7 @@ index c1e799350a4b87d00767a3255e4ca71231789bff..d68b1430ed4ad7167037995f131313cf
      }
  
      private boolean isMergable() {
-@@ -541,6 +600,7 @@ public class ItemEntity extends Entity implements TraceableEntity, net.caffeinem
+@@ -546,6 +605,7 @@ public class ItemEntity extends Entity implements TraceableEntity, net.caffeinem
      public void postChangeDimension() {
          super.postChangeDimension();
          if (!this.level().isClientSide() && this instanceof ItemEntity item) {
@@ -126,7 +126,7 @@ index c1e799350a4b87d00767a3255e4ca71231789bff..d68b1430ed4ad7167037995f131313cf
              item.mergeWithNeighbours();
          }
      }
-@@ -551,6 +611,7 @@ public class ItemEntity extends Entity implements TraceableEntity, net.caffeinem
+@@ -556,6 +616,7 @@ public class ItemEntity extends Entity implements TraceableEntity, net.caffeinem
          Entity entity = super.teleport(transition);
          if (entity != null) entity.postChangeDimension(); // Folia - region threading - move to post change
          if (!this.level().isClientSide() && entity instanceof ItemEntity item) {

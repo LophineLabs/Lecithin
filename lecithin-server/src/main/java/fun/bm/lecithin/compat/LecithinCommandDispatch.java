@@ -1,11 +1,12 @@
 package fun.bm.lecithin.compat;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.logging.LogUtils;
 import fun.bm.lecithin.config.modules.CompatConfig;
 import io.papermc.paper.threadedregions.RegionizedServer;
 import io.papermc.paper.threadedregions.TickRegionScheduler;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
 import org.bukkit.command.CommandSender;
 import org.bukkit.craftbukkit.command.VanillaCommandWrapper;
 import org.slf4j.Logger;
@@ -124,9 +125,9 @@ public final class LecithinCommandDispatch {
     private static boolean parseFindsSomething(final CommandSender sender, final String command) {
         try {
             final CommandSourceStack source = VanillaCommandWrapper.getListener(sender);
-            final ParseResults<CommandSourceStack> results = net.minecraft.server.MinecraftServer.getServer()
-                    .getCommands().getDispatcher().parse(command, source);
-            return !results.getContext().getNodes().isEmpty();
+            final ParseBox.Result result = net.minecraft.server.MinecraftServer.getServer()
+                    .getCommands().parseBox().parse(command, ParseContext.of(source));
+            return !result.parseResults.getContext().getNodes().isEmpty();
         } catch (final Throwable t) {
             LOGGER.warn("[Lecithin] could not pre-parse '{}' off the global region; handing it off "
                     + "anyway so the real dispatch reports the real error", command, t);

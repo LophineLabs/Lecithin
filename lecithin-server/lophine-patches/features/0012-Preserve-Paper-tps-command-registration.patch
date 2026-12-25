@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TinyYana <yanasakuranight@gmail.com>
+Date: Thu, 24 Dec 2026 22:57:56 +0800
+Subject: [PATCH] Preserve Paper tps command registration
+
+Registering a second Brigadier literal replaces CommandServerHealth with a wrapper that yields to plugin aliases. Keep the built-in command out of the Lophine reload registry.
+
+diff --git a/src/main/java/me/earthme/luminol/commands/CommandRegister.java b/src/main/java/me/earthme/luminol/commands/CommandRegister.java
+index 7a584fcfb00e34854c503cbefe50492fc0d8d85e..87088948a278615703adae49538909bcf6bfc3d5 100644
+--- a/src/main/java/me/earthme/luminol/commands/CommandRegister.java
++++ b/src/main/java/me/earthme/luminol/commands/CommandRegister.java
+@@ -9,10 +9,10 @@ public class CommandRegister {
+      * This method is called once the configuration and the Paper built-in commands are fully
+      * loaded, so it can register commands that depend on the complete configuration, or that
+      * must be registered after all other built-in commands have been registered.
++     * Lecithin keeps Paper's own /tps command because registering {@link TpsCommand} lets plugin aliases replace it.
+      */
+     public static void register() {
+         new BarCommand().register();
+-        new TpsCommand().register();
+         new fun.bm.lecithin.command.LecithinCommand().register(); // Lecithin - diagnostic command root
+     }
+ }

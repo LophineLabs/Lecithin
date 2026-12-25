@@ -31,10 +31,10 @@ the return value and the only real branch on it is in a BungeeCord proxy class
 the server never loads.
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 948509f23bbe200cd993353c67b69c7f70d2e653..2623bccb6a772a4ff85773cbe69dfddc13e72cdd 100644
+index b6d75c9648b30c6ad3f74ec941ca917021145273..266ae9a1761aa5d3cdc9bf4f1e79d7386f2f674d 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -931,6 +931,12 @@ public final class CraftServer implements Server {
+@@ -879,6 +879,12 @@ public final class CraftServer implements Server {
          } else if (rawSender instanceof ConsoleCommandSender || rawSender instanceof net.minecraft.server.rcon.RconConsoleSource
                  || rawSender instanceof org.bukkit.craftbukkit.command.CraftRemoteConsoleCommandSender
                  || rawSender instanceof io.papermc.paper.commands.FeedbackForwardingSender) {

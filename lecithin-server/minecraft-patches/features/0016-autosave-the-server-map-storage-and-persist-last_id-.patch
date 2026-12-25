@@ -6,7 +6,7 @@ Subject: [PATCH] autosave the server map storage and persist last_id when a
 
 
 diff --git a/io/papermc/paper/threadedregions/RegionizedServer.java b/io/papermc/paper/threadedregions/RegionizedServer.java
-index 6f77d131f711f251be1772695cdcbbf42d0c51d4..cb3bfdd4b7ecce287d80af82a52ef74597ed6882 100644
+index c2e6194972c8f5e72eebc0144bd3a074c246b2f8..fc4650f5419cfebcd90cf109e1e1c8a101530f24 100644
 --- a/io/papermc/paper/threadedregions/RegionizedServer.java
 +++ b/io/papermc/paper/threadedregions/RegionizedServer.java
 @@ -39,6 +39,7 @@ public final class RegionizedServer {
@@ -17,7 +17,7 @@ index 6f77d131f711f251be1772695cdcbbf42d0c51d4..cb3bfdd4b7ecce287d80af82a52ef745
      private final CopyOnWriteArrayList<ServerLevel> worlds = new CopyOnWriteArrayList<>();
      private final CopyOnWriteArrayList<Connection> connections = new CopyOnWriteArrayList<>();
  
-@@ -511,17 +512,34 @@ public final class RegionizedServer {
+@@ -535,17 +536,34 @@ public final class RegionizedServer {
          }
      }
  
@@ -61,10 +61,10 @@ index 6f77d131f711f251be1772695cdcbbf42d0c51d4..cb3bfdd4b7ecce287d80af82a52ef745
      }
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index aac7e4d05508d978bcea494ed3f924d11d0e1a59..20eb361d26dfc2011ecaf7abe8617c592367e495 100644
+index a6a5612a47b4960bb506596f7a82a533269607d6..226094bf88ecbb039f9adee210330cf746e9049a 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -3045,10 +3045,15 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -3036,10 +3036,15 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
      public void setMapData(final MapId id, final MapItemSavedData data) {
          this.getServer().mapDataCache.set(id, data); // Paper - Unload unused map data
@@ -82,10 +82,10 @@ index aac7e4d05508d978bcea494ed3f924d11d0e1a59..20eb361d26dfc2011ecaf7abe8617c59
  
      @Override
 diff --git a/net/minecraft/world/level/storage/SavedDataStorage.java b/net/minecraft/world/level/storage/SavedDataStorage.java
-index f5e19c8f8b2c7bc607870408a7b0a0eeb32e0a52..70f463764c7be52f3a96799381d71acd407bc14b 100644
+index dfb658d01d893e43340e57aa18df299829a7b583..88d99aa0bd62c64f51bac6cde177634fad4fecd2 100644
 --- a/net/minecraft/world/level/storage/SavedDataStorage.java
 +++ b/net/minecraft/world/level/storage/SavedDataStorage.java
-@@ -165,7 +165,7 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -166,7 +166,7 @@ public class SavedDataStorage implements AutoCloseable {
      }
  
      // Folia start - region threading
@@ -94,7 +94,7 @@ index f5e19c8f8b2c7bc607870408a7b0a0eeb32e0a52..70f463764c7be52f3a96799381d71acd
          Map<SavedDataType<?>, CompoundTag> savedData = new HashMap<>();
          RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
          for (Map.Entry<SavedDataType<?>, Optional<SavedData>> entry : this.cache.entrySet()) {
-@@ -201,7 +201,7 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -202,7 +202,7 @@ public class SavedDataStorage implements AutoCloseable {
  
      public CompletableFuture<?> carpetScheduledWrites() { return this.pendingWriteFuture; }
  

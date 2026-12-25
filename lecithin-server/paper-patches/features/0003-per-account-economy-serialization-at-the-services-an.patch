@@ -102,10 +102,10 @@ index 5c52b1563d20d7e977a5bb958c18b19dec5c365a..28fbdf2da69a1f97721a050980dc1616
  
              // return true as command was handled
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index be10496497515b6e48900a535a9ed90fb412f26d..948509f23bbe200cd993353c67b69c7f70d2e653 100644
+index d105ad355f79ff01e83939403ca2e3d96f53b721..b6d75c9648b30c6ad3f74ec941ca917021145273 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -249,7 +249,7 @@ public final class CraftServer implements Server {
+@@ -255,7 +255,7 @@ public final class CraftServer implements Server {
      private final String serverVersion;
      private final String bukkitVersion = Versioning.getBukkitVersion();
      private final Logger logger = Logger.getLogger("Minecraft");

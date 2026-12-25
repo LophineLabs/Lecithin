@@ -5,10 +5,10 @@ Subject: [PATCH] answer a cross-region block read from a residen chunk
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-index 69c0e315c77c0e4b8df048961c39f96958e21f89..6c5a83ed95c54cb64aebfee7c44479ef204277b6 100644
+index 80039a289c58577b7d3be1deaba7e56627ddc66d..e3fa9b0df655cad16c331450ba6aa7a085295ccb 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-@@ -83,6 +83,15 @@ public class CraftBlock implements Block {
+@@ -85,6 +85,15 @@ public class CraftBlock implements Block {
      public net.minecraft.world.level.block.state.BlockState getBlockState() {
          // Folia start - region threading
          if (this.level instanceof ServerLevel serverWorld) {

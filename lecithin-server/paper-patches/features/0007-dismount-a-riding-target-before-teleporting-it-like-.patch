@@ -21,10 +21,10 @@ vehicle dropping its passengers here where Paper keeps them mounted is a
 separate divergence, recorded rather than fixed alongside this.
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index 583b298a3ff721c12c7db3a7070bc5108c86a59c..4e54664636b71c89402cfe2cf65af6046cabb036 100644
+index 16050778ba672587ca80ab8e13b6bbe8a0582f76..f675b923a389a1fceec6829ce530dfd3fcdac885 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -1224,6 +1224,11 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1255,6 +1255,11 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
          // Folia start - region threading
          java.util.concurrent.CompletableFuture<Boolean> ret = new java.util.concurrent.CompletableFuture<>();
          java.util.function.Consumer<Entity> run = (Entity nmsEntity) -> {
@@ -34,10 +34,10 @@ index 583b298a3ff721c12c7db3a7070bc5108c86a59c..4e54664636b71c89402cfe2cf65af604
 +            // Paper baseline this follows.
 +            final Entity lecithinVehicle = fun.bm.lecithin.compat.LecithinRidingTeleport.dismountForTeleport(nmsEntity);
              boolean success = nmsEntity.teleportAsync(
-                 ((CraftWorld)locationClone.getWorld()).getHandle(),
-                 new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
-@@ -1235,6 +1240,10 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
-                 }
+                     ((CraftWorld)locationClone.getWorld()).getHandle(),
+                     new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
+@@ -1266,6 +1271,10 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+                     }
              );
              if (!success) {
 +                // Lecithin - the refusal may be a handler cancelling the event, which the platform

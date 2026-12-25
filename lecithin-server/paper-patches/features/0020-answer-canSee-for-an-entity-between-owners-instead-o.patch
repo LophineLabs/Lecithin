@@ -6,10 +6,10 @@ Subject: [PATCH] answer canSee for an entity between owners instead of failing
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 8704bf06f324dc5d7377194d75d5f9b09ad9a41a..5f81d3c2049f229932fdcac72893025cf85611f6 100644
+index 531561b6df4847733f0c9ea381d41f114510d4e5..f04cde8eb27e535ab53d42e890f287a7714941b5 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -2166,10 +2166,20 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -2165,10 +2165,20 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public boolean canSee(org.bukkit.entity.Entity entity) {

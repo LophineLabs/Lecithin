@@ -24,7 +24,7 @@ redirect landed in, which would be an ownership violation rather than a
 behavioural difference.
 
 diff --git a/net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity.java b/net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity.java
-index ff716d0463476c354c0586c35fa4742fa4f6a064..8f55e5493fd8dababa1cf765af9ce465fde938c0 100644
+index 3e9f9c38ede4e1c0386110625a3c0a80e5634204..f4b08313a12a8a864cc1202788993a76eec0e793 100644
 --- a/net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity.java
 @@ -223,9 +223,27 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {

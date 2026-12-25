@@ -24,10 +24,10 @@ the hot path. The player's board override becomes volatile for the same
 cross-thread readers.
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 9100beb4f50deadff8fbbdb8235d342141fffa51..b750e3aa45d54e61f0fc8b8fd8dea134ecd5096b 100644
+index d1ee7884b3979edfc0cc321002fb75b7d89a0299..daf16a81ad7f7b786a19508cd31c58aa2e3d412a 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -251,7 +251,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -250,7 +250,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      private CraftWorldBorder clientWorldBorder = null;
      private BorderChangeListener clientWorldBorderListener = this.createWorldBorderListener();
      private long lastSaveTime; // Paper - getLastPlayed replacement API

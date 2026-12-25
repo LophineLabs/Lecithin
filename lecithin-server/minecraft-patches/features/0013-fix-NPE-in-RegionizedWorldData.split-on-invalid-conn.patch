@@ -7,10 +7,10 @@ Subject: [PATCH] fix NPE in RegionizedWorldData.split on invalid connection or
 RegionizedWorldData.split assumed every connection in from.connections has a non-null ServerPlayer located in an active surviving region section. Guard against null player or disconnected connection during region split, and guard against target region section lookup returning null.
 
 diff --git a/io/papermc/paper/threadedregions/RegionizedWorldData.java b/io/papermc/paper/threadedregions/RegionizedWorldData.java
-index 4e0d5b39b6c553bdd5dd83879f87fada46bbe69a..9b4d054076aa08ee38168f1d513aa3b24a64bacf 100644
+index 961416b4eb679e7639f1f018b93b8b50dfa86d4f..3d900105a176c22e2dbfcf0e2aca90853f015c62 100644
 --- a/io/papermc/paper/threadedregions/RegionizedWorldData.java
 +++ b/io/papermc/paper/threadedregions/RegionizedWorldData.java
-@@ -182,11 +182,35 @@ public final class RegionizedWorldData {
+@@ -176,11 +176,35 @@ public final class RegionizedWorldData {
              // connections
              for (final Connection conn : from.connections) {
                  final ServerPlayer player = conn.getPlayer();

@@ -1,0 +1,113 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TinyYana <yanasakuranight@gmail.com>
+Date: Fri, 25 Dec 2026 18:28:28 +0800
+Subject: [PATCH] Serialize late command arguments and isolate invalid tree
+ updates
+
+
+diff --git a/net/minecraft/commands/CommandBox.java b/net/minecraft/commands/CommandBox.java
+index 64c9a381f0779467b14247e7878861a8406ef5e3..e5725ec8d8da2cb580e29ddbe6d4e0a25d7e91ec 100644
+--- a/net/minecraft/commands/CommandBox.java
++++ b/net/minecraft/commands/CommandBox.java
+@@ -42,6 +42,11 @@ public class CommandBox<C extends ParseContext> {
+     // Paper end - Brigadier API - incremental node conversion
+ 
+     protected static boolean canNodeRun(final CommandNode<? extends PermissionSetSupplier> node, final PermissionSetSupplier context) {
++        return canNodeRun(node, context, false);
++    }
++
++    // Lecithin - only the packet inspector can conservatively mark an unrecognised requirement as restricted
++    static boolean canNodeRun(final CommandNode<? extends PermissionSetSupplier> node, final PermissionSetSupplier context, final boolean inspectingPacket) {
+         if (node instanceof RootCommandNode) {
+             return true;
+         } else {
+@@ -60,6 +65,8 @@ public class CommandBox<C extends ParseContext> {
+             } else if (requirement instanceof final LegacyCommandSourceStackBasedRequirement legacyCommandSourceStackBasedRequirement) {
+                 return legacyCommandSourceStackBasedRequirement.test(context);
+                 // Paper end - brigadier API - support legacy command source stack based requirements
++            } else if (inspectingPacket) {
++                return false; // Lecithin - a late predicate may require a real command source
+             } else {
+                 throw new UnsupportedOperationException("Unsupported predicate: " + requirement + ", use PermissionProviderCheck instead");
+             }
+diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
+index 39953ab93cc42ec01f8a7abf4a1c4f2e5ea309ce..f59c182d9187c59c016d3644e7d6b3f556340277 100644
+--- a/net/minecraft/commands/Commands.java
++++ b/net/minecraft/commands/Commands.java
+@@ -631,14 +631,19 @@ public class Commands {
+ 
+             // Folia start - region threading
+             player.getBukkitEntity().taskScheduler.schedule((ServerPlayer updatedPlayer) -> {
+-                updatedPlayer.connection.send(this.carpetBuildCommandsPacket(updatedPlayer, bukkit, usableCommandRoot));
++                // Lecithin start - skip only the failed tree update
++                final ClientboundCommandsPacket packet = this.carpetBuildCommandsPacket(updatedPlayer, bukkit, usableCommandRoot);
++                if (packet != null) {
++                    updatedPlayer.connection.send(packet);
++                }
++                // Lecithin end
+             }, null, 1L);
+             // Folia end - region threading
+         });
+         // Paper end - Perf: Async command map building
+     }
+ 
+-    private ClientboundCommandsPacket carpetBuildCommandsPacket(ServerPlayer player, java.util.Collection<String> bukkit, RootCommandNode<SuggestionContext> root) {
++    private @Nullable ClientboundCommandsPacket carpetBuildCommandsPacket(ServerPlayer player, java.util.Collection<String> bukkit, RootCommandNode<SuggestionContext> root) {
+         new com.destroystokyo.paper.event.brigadier.AsyncPlayerSendCommandsEvent<>(player.getBukkitEntity(), root, true).callEvent(); // Paper - Brigadier API
+         org.bukkit.event.player.PlayerCommandSendEvent event = new org.bukkit.event.player.PlayerCommandSendEvent(player.getBukkitEntity(), new java.util.LinkedHashSet<>(bukkit));
+         event.getPlayer().getServer().getPluginManager().callEvent(event);
+@@ -649,7 +654,22 @@ public class Commands {
+                 root.removeCommand(orig);
+             }
+         }
+-        return new ClientboundCommandsPacket(root, SuggestionBox.COMMAND_NODE_INSPECTOR);
++        return lecithinCommandPacket(player, root, LOGGER);
++    }
++
++    // Lecithin start - keep malformed command trees from escaping the player scheduler
++    static @Nullable ClientboundCommandsPacket lecithinCommandPacket(ServerPlayer player, RootCommandNode<SuggestionContext> root, Logger logger) {
++        try {
++            return new ClientboundCommandsPacket(root, SuggestionBox.COMMAND_NODE_INSPECTOR);
++        } catch (UnsupportedOperationException | IllegalArgumentException failure) {
++            // Arbitrary callbacks can put user input in exception messages. Only expose type diagnostics.
++            final String detail = failure.getMessage();
++            final String reason = detail != null && detail.matches("Cannot map argument type class [\\w.$/]+ to serializable type!")
++                ? detail : failure.getClass().getSimpleName();
++            logger.warn("Skipping command tree for {}: {}", player.getPlainTextName(), reason);
++            return null;
++        }
++        // Lecithin end
+     }
+ 
+     public static LiteralArgumentBuilder<CommandSourceStack> literal(final String literal) {
+diff --git a/net/minecraft/commands/SuggestionBox.java b/net/minecraft/commands/SuggestionBox.java
+index e0b9289e043dcf4187253741629006c75df6ec15..3e5552e813d89b8ac82c325af94af98913b692f0 100644
+--- a/net/minecraft/commands/SuggestionBox.java
++++ b/net/minecraft/commands/SuggestionBox.java
+@@ -71,7 +71,7 @@ public class SuggestionBox extends CommandBox<SuggestionContext> {
+         @Override
+         public boolean isRestricted(final CommandNode<? extends PermissionSetSupplier> node) {
+             if (node.getRequirement() instanceof final RestrictedMarker marker) return marker.restricted(); // Paper - restricted api
+-            return !CommandBox.canNodeRun(node, this.noPermissionSource);
++            return !CommandBox.canNodeRun(node, this.noPermissionSource, true); // Lecithin - packet metadata only
+         }
+     };
+     private static final ClientboundCommandsPacket.NodeBuilder<SuggestionContext> COMMAND_NODE_BUILDER = new ClientboundCommandsPacket.NodeBuilder<SuggestionContext>() {
+diff --git a/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java b/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java
+index bf9a54aa8d0a833f7d6480ac44cffb282c2a6e98..2ae9e7879f4ebdaccc69da854f43df78c10d1e7d 100644
+--- a/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java
+@@ -170,7 +170,12 @@ public class ClientboundCommandsPacket implements Packet<ClientCommonPacketListe
+                 break;
+             case ArgumentCommandNode<? extends S, ?> arg:
+                 String id = arg.getName();
+-                SerializableArgument<?> type = SerializableArgument.unwrapOrThrow(arg.getType());
++                // Lecithin start - command tree listeners can add primitives after suggestion conversion
++                final ArgumentType<?> argument = arg.getType();
++                final SerializableArgument<?> type = argument instanceof SerializableArgument.BrigadierWrapper<?> wrapper
++                    ? wrapper.argument()
++                    : SerializableArgument.unwrapOrThrow(io.papermc.paper.command.brigadier.argument.SerializableArgumentMapper.serializableOrThrow(argument));
++                // Lecithin end
+                 flags |= TYPE_ARGUMENT;
+                 SuggestionProvider<? extends S> customSuggestions = arg.getCustomSuggestions();
+                 if (customSuggestions != null) {

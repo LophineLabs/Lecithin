@@ -33,10 +33,6 @@ public class CompatConfig {
     public static boolean paperLibEnvironment = true;
 
     @DoNotLoad(when = EnumLoadType.RELOAD)
-    @ConfigInfo(name = "permission-locking")
-    public static boolean permissionLocking = true;
-
-    @DoNotLoad(when = EnumLoadType.RELOAD)
     @ConfigInfo(name = "region-read-diagnostics")
     public static boolean regionReadDiagnostics = true;
 
