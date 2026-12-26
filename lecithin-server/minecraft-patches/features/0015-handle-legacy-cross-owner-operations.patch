@@ -25,7 +25,7 @@ index 591002c9fdb58b5ee9d54d092c913a9eee01e6ec..c9f1d0a80091d9e791e7842cc48bce1a
          // halt all chunk systems first so that any in-progress chunk generation stops
          LOGGER.info("Halting chunk systems...");
 diff --git a/io/papermc/paper/threadedregions/TickRegionScheduler.java b/io/papermc/paper/threadedregions/TickRegionScheduler.java
-index 927f688343a105b2653f1cee3f1a0aea6ee9673c..5247aff4dd0ca47cba041e8a00199ff4ef272b00 100644
+index bd9cd478fb8bc4df0add86bad3e0593813793368..3d46ca04721726fc1f1d278a881c51f8454a7afc 100644
 --- a/io/papermc/paper/threadedregions/TickRegionScheduler.java
 +++ b/io/papermc/paper/threadedregions/TickRegionScheduler.java
 @@ -30,6 +30,7 @@ public final class TickRegionScheduler {
@@ -171,7 +171,7 @@ index 927f688343a105b2653f1cee3f1a0aea6ee9673c..5247aff4dd0ca47cba041e8a00199ff4
              if (carpetResourceReader && !fun.bm.lophine.carpet.CarpetResourceReloadCoordinator.tryEnterRegion()) {
                  final long now = System.nanoTime();
 diff --git a/io/papermc/paper/threadedregions/TickRegions.java b/io/papermc/paper/threadedregions/TickRegions.java
-index 1a5a9581cb13a44e53b4ee026fd30c2b89c1b82c..1e3bf59984e0ea9079cc4c76350770d4c5ffaa5a 100644
+index d584c71746fb70e5723de36127fa99e5b4f036a6..e38ee0a74e8c292fa1ac028a62f58692823a5520 100644
 --- a/io/papermc/paper/threadedregions/TickRegions.java
 +++ b/io/papermc/paper/threadedregions/TickRegions.java
 @@ -189,6 +189,10 @@ public final class TickRegions implements ThreadedRegionizer.RegionCallbacks<Tic
