@@ -6,10 +6,10 @@ Subject: [PATCH] tell players about recipe changes on their own owner, once
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index d6a603c0759265d3d972909ddbbde43e14ce81bb..aa05ee639683046801d231f4e25f0a4d68b90bce 100644
+index b17b15647858165c17ef88b13306b3d1f583677c..dae9a3691f8717ac092c3200c61b18ef553fe2b9 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1783,9 +1783,25 @@ public abstract class PlayerList {
+@@ -1784,9 +1784,25 @@ public abstract class PlayerList {
          );
  
          for (ServerPlayer player : this.players) {
@@ -38,17 +38,18 @@ index d6a603c0759265d3d972909ddbbde43e14ce81bb..aa05ee639683046801d231f4e25f0a4d
 +    // Lecithin end - run player-owned reload work on the player's own owner
  }
 diff --git a/net/minecraft/world/item/crafting/RecipeManager.java b/net/minecraft/world/item/crafting/RecipeManager.java
-index 610439ebc23896985f78e96547cb9dd60c42ed02..b9adfb54d564e207a15d66377a0a8c2a0070f08f 100644
+index 1d6a230a2c735ea094919618cc311336274d75c3..04bd4966d4aa42d139e7b78234ae08c4d0b414fe 100644
 --- a/net/minecraft/world/item/crafting/RecipeManager.java
 +++ b/net/minecraft/world/item/crafting/RecipeManager.java
-@@ -206,8 +206,28 @@ public class RecipeManager implements RecipeAccess {
-         this.finalizeRecipeLoading(this.enabledFlags);
+@@ -206,10 +206,30 @@ public class RecipeManager implements RecipeAccess {
+         final FeatureFlagSet flags = this.enabledFlags;
+         this.refreshRecipeData(flags);
+         if (flags != null) {
+-            net.minecraft.server.MinecraftServer.getServer().getPlayerList().reloadResources();
++            this.carpetTellPlayers(); // Lecithin - tell players once per global tick
          }
-         // Lecithin end - rebuilt under this manager's monitor, read by region threads without it
--        net.minecraft.server.MinecraftServer.getServer().getPlayerList().reloadResources();
-+        this.carpetTellPlayers();
-+    }
-+
+     }
+ 
 +    // Lecithin start - tell players once per global tick
 +    private final java.util.concurrent.atomic.AtomicBoolean carpetPlayersToldQueued = new java.util.concurrent.atomic.AtomicBoolean();
 +
@@ -66,8 +67,9 @@ index 610439ebc23896985f78e96547cb9dd60c42ed02..b9adfb54d564e207a15d66377a0a8c2a
 +                LOGGER.error("Could not tell players about changed recipes", failure);
 +            }
 +        });
-     }
++    }
 +    // Lecithin end - tell players once per global tick
- 
-     public synchronized void finalizeRecipeLoading(final FeatureFlagSet enabledFlags) { // Lecithin - rebuilt under this manager's monitor, read by region threads without it
++
+     public void finalizeRecipeLoading(final FeatureFlagSet enabledFlags) {
          this.enabledFlags = enabledFlags;
+         // CraftBukkit end

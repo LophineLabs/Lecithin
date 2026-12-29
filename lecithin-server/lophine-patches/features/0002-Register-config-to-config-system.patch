@@ -5,7 +5,7 @@ Subject: [PATCH] Register config to config system
 
 
 diff --git a/src/main/java/me/earthme/luminol/config/ConfigManager.java b/src/main/java/me/earthme/luminol/config/ConfigManager.java
-index 2cb7216c3e47ff3194621dd3b37a6ef7951034dd..13015134a40e4478bdd86f186cd48554474435d3 100644
+index 0e3d822249584c963cfcbdf9536520b218b04b6f..20d6ffdf4538a607666518c031d41411eeebdb16 100644
 --- a/src/main/java/me/earthme/luminol/config/ConfigManager.java
 +++ b/src/main/java/me/earthme/luminol/config/ConfigManager.java
 @@ -44,6 +44,7 @@ public class ConfigManager {

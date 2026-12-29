@@ -23,10 +23,10 @@ Divergence from Lophine: with the default 60 s, a ghost session whose removal
 can never run lasts up to 180 s instead of 10 s.
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index aa05ee639683046801d231f4e25f0a4d68b90bce..1e4601bc6fd169d42b11e8d090559d87d9acdad5 100644
+index dae9a3691f8717ac092c3200c61b18ef553fe2b9..e7d2260703f318cee3dd0de76d4192bed14040c8 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -889,13 +889,19 @@ public abstract class PlayerList {
+@@ -890,13 +890,19 @@ public abstract class PlayerList {
          // dropped from players/playersByUUID so a later login with the same UUID can place a new one.
          // Without it a stuck continuation left a ghost session and every retry was rejected with
          // "You logged in from another location" until the server restarted (upstream issue #217).

@@ -52,7 +52,7 @@ completes and a player who left is cleaned up by the normal disconnect path.
 Kill switch: event-config.respawn-event=false.
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 7df4c1479596b915a83b00f35099887509c0ef78..8ea3fda9661aefab4c765156ca7ad6d9aa3a4dee 100644
+index 08cdda716c233f6828e170c2639260d01e922745..3a6240933268dc00572218120bbc8a2071b8b0db 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -2059,13 +2059,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc

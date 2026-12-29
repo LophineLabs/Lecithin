@@ -5,18 +5,48 @@ Subject: [PATCH] remove recipes through the manager from the recipe iterator
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java b/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java
-index b7b342f77eb3b296e459dafd72f5f0214e244174..ffb8156e9f395ddb60c64365021297e6022072aa 100644
+index b7b342f77eb3b296e459dafd72f5f0214e244174..236357df47bc8b9561b16d6225b3cd2637319b0b 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java
-@@ -28,9 +28,8 @@ public class RecipeIterator implements Iterator<Recipe> {
+@@ -1,18 +1,17 @@
+ package org.bukkit.craftbukkit.inventory;
+ 
+ import java.util.Iterator;
+-import java.util.Map;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.world.item.crafting.RecipeHolder;
+-import net.minecraft.world.item.crafting.RecipeType;
+ import org.bukkit.inventory.Recipe;
+ 
+ public class RecipeIterator implements Iterator<Recipe> {
+-    private final Iterator<Map.Entry<RecipeType<?>, RecipeHolder<?>>> recipes;
++    private final Iterator<RecipeHolder<?>> recipes;
+     private RecipeHolder<?> currentRecipe;
+ 
+     public RecipeIterator() {
+-        this.recipes = MinecraftServer.getServer().getRecipeManager().recipes.byType.entries().iterator();
++        // Lecithin - walk an immutable snapshot: another owner may add or remove recipes meanwhile
++        this.recipes = MinecraftServer.getServer().getRecipeManager().recipes.values().iterator();
+     }
+ 
+     @Override
+@@ -22,15 +21,14 @@ public class RecipeIterator implements Iterator<Recipe> {
+ 
+     @Override
+     public Recipe next() {
+-        this.currentRecipe = this.recipes.next().getValue();
++        this.currentRecipe = this.recipes.next();
+         return this.currentRecipe.toBukkitRecipe();
+     }
  
      @Override
      public void remove() {
 -        MinecraftServer.getServer().getRecipeManager().recipes.byKey.remove(this.currentRecipe.id());
 -        this.recipes.remove();
 -        MinecraftServer.getServer().getRecipeManager().finalizeRecipeLoading();
-+        // Lecithin - this iterator walks a published copy that region threads may be reading
-+        MinecraftServer.getServer().getRecipeManager().removeRecipe(this.currentRecipe.id());
-         MinecraftServer.getServer().getPlayerList().reloadRecipes();
+-        MinecraftServer.getServer().getPlayerList().reloadRecipes();
++        // Lecithin - the snapshot cannot be edited, so remove through the manager, which also tells players.
++        // Pass the holder: the id may belong to a newer recipe by now.
++        MinecraftServer.getServer().getRecipeManager().removeRecipe(this.currentRecipe);
      }
  }

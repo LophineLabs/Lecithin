@@ -28,10 +28,10 @@ lifecycle, scheduling, return values or teleport results changes.
 Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 13458e8b60ab675138543d4dc3c8a90bc5f96c92..15e1eb78799a6864d70f105a2e4bab723cdcc82c 100644
+index 2d8e3dcbc442ffc5061db050d86ef3471bc8e566..1bcc66a678b329c0b5125c66d36047a845cdc45e 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -4826,6 +4826,13 @@ public abstract class Entity
+@@ -4868,6 +4868,13 @@ public abstract class Entity
          }
  
          if (!this.canTeleportAsync()) {
@@ -45,7 +45,7 @@ index 13458e8b60ab675138543d4dc3c8a90bc5f96c92..15e1eb78799a6864d70f105a2e4bab72
              return false;
          }
          this.getBukkitEntity(); // force bukkit entity to be created before TPing
-@@ -6779,6 +6786,13 @@ public abstract class Entity
+@@ -6868,6 +6875,13 @@ public abstract class Entity
  
      @Override
      public void setLevelCallback(final EntityInLevelCallback levelCallback) {

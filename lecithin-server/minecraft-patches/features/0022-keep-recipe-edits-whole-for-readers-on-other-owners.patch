@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TinyYana <yanasakuranight@gmail.com>
+Date: Tue, 29 Dec 2026 21:31:17 +0800
+Subject: [PATCH] keep recipe edits whole for readers on other owners
+
+RecipeMap.byType returned the live index. Its iterator takes no lock, so a reader failed with a
+ConcurrentModificationException when another owner edited recipes. Serve it from the same immutable
+snapshot as matching and values.
+
+Add the two edits that callers cannot build safely from add and remove: replace every recipe of a type
+in one step, and remove a recipe only while it is still the registered one.
+
+diff --git a/net/minecraft/world/item/crafting/RecipeManager.java b/net/minecraft/world/item/crafting/RecipeManager.java
+index 04bd4966d4aa42d139e7b78234ae08c4d0b414fe..d312fe2e26973506f01ba7534396c5f6d37b8854 100644
+--- a/net/minecraft/world/item/crafting/RecipeManager.java
++++ b/net/minecraft/world/item/crafting/RecipeManager.java
+@@ -385,6 +385,16 @@ public class RecipeManager implements RecipeAccess {
+         return removed;
+     }
+ 
++    // Lecithin start - remove a recipe only while it is still the registered one
++    public boolean removeRecipe(final RecipeHolder<?> expected) {
++        final boolean removed = this.recipes.removeRecipe(expected);
++        if (removed) {
++            this.finalizeRecipeLoading();
++        }
++        return removed;
++    }
++    // Lecithin end - remove a recipe only while it is still the registered one
++
+     public void clearRecipes() {
+         this.recipes = RecipeMap.createEmpty();
+         this.finalizeRecipeLoading();
+diff --git a/net/minecraft/world/item/crafting/RecipeMap.java b/net/minecraft/world/item/crafting/RecipeMap.java
+index b80c88d8554c261a191680804c0063557164bffb..5ed3bb66f2e237ce680aadd8c0476edf3c6e1638 100644
+--- a/net/minecraft/world/item/crafting/RecipeMap.java
++++ b/net/minecraft/world/item/crafting/RecipeMap.java
+@@ -82,8 +82,52 @@ public class RecipeMap {
+     }
+     // Paper end - replace removeRecipe implementation
+ 
++    // Lecithin start - edits that must be one step for other owners
++    /**
++     * Removes this holder only while it is still the registered one, so a caller that walks an older
++     * snapshot cannot remove a recipe that has since replaced it under the same id.
++     */
++    public boolean removeRecipe(final RecipeHolder<?> expected) {
++        synchronized (this.byType) {
++            return this.byKey.get(expected.id()) == expected && this.removeRecipe(expected.id());
++        }
++    }
++
++    /**
++     * Replaces every recipe of a type. Both index locks are held, in the order addRecipe takes them, so
++     * no other write falls between the removal and the additions and no snapshot is built from a half
++     * replaced index. Nothing is changed when an id is already used by a recipe of another type.
++     */
++    public void replaceRecipes(final RecipeType<?> type, final Collection<? extends RecipeHolder<?>> replacements) {
++        final Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> added = new java.util.LinkedHashMap<>();
++        for (final RecipeHolder<?> replacement : replacements) {
++            if (replacement.value().getType() != type) {
++                throw new IllegalArgumentException("Recipe " + replacement.id() + " is not of type " + type);
++            }
++            if (added.put(replacement.id(), replacement.asRuntimeAddedRecipe()) != null) {
++                throw new IllegalStateException("Duplicate recipe ignored with ID " + replacement.id());
++            }
++        }
++        synchronized (this.byType) {
++            synchronized (this.byKey) {
++                for (final ResourceKey<Recipe<?>> id : added.keySet()) {
++                    final RecipeHolder<?> present = this.byKey.get(id);
++                    if (present != null && present.value().getType() != type) {
++                        throw new IllegalStateException("Duplicate recipe ignored with ID " + id);
++                    }
++                }
++                this.byKey.values().removeIf(holder -> holder.value().getType() == type);
++                this.byType.removeAll(type);
++                this.byKey.putAll(added);
++                this.byType.putAll(type, added.values());
++                this.invalidateSnapshot();
++            }
++        }
++    }
++    // Lecithin end - edits that must be one step for other owners
++
+     public <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(final RecipeType<T> type) {
+-        return (Collection)this.byType.get(type);
++        return this.snapshot().byType(type); // Lecithin - the live view fails a reader when another owner edits recipes
+     }
+ 
+     public Collection<RecipeHolder<?>> values() {

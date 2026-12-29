@@ -31,7 +31,7 @@ index 64c9a381f0779467b14247e7878861a8406ef5e3..e5725ec8d8da2cb580e29ddbe6d4e0a2
                  throw new UnsupportedOperationException("Unsupported predicate: " + requirement + ", use PermissionProviderCheck instead");
              }
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index 39953ab93cc42ec01f8a7abf4a1c4f2e5ea309ce..f59c182d9187c59c016d3644e7d6b3f556340277 100644
+index f1bfa45b6c23dd04135a86d2ee67ff714ba0fee7..8f089f9551c476679241ab252bb464e8ca27fefa 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
 @@ -631,14 +631,19 @@ public class Commands {

@@ -340,10 +340,10 @@ index 030ab40d2727b4d808ccc5a9003152029cf46b1d..d4511ab5612fbed2c60661f553a07086
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.BODY),
              this.getHandle().createEquipmentSlotContainer(EquipmentSlot.SADDLE)
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-index 210ea9a2e192a53bafe8803c45edbc26f9ed4b3c..7558827744cf0574ae7c866c94cc0fb8b39a333b 100644
+index 030a9b6020f071a52054c74c03e8806693185543..3c2f75706d95ad798552520d00c5483e67da745e 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-@@ -510,6 +510,9 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -511,6 +511,9 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
      @Override
      public boolean addPotionEffect(PotionEffect effect) {
@@ -353,7 +353,7 @@ index 210ea9a2e192a53bafe8803c45edbc26f9ed4b3c..7558827744cf0574ae7c866c94cc0fb8
          org.spigotmc.AsyncCatcher.catchOp("effect add"); // Paper
          return this.getHandle().addEffect(org.bukkit.craftbukkit.potion.CraftPotionUtil.fromBukkit(effect), EntityPotionEffectEvent.Cause.PLUGIN); // Paper - Don't ignore icon
      }
-@@ -525,17 +528,27 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -526,17 +529,27 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
      @Override
      public boolean hasPotionEffect(PotionEffectType type) {

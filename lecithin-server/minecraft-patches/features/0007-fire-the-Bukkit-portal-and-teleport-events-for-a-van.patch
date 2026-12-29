@@ -52,10 +52,10 @@ off by up to the portal search radius.
 Kill switch: event-config.portal-events=false.
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae22befee75 100644
+index 1bcc66a678b329c0b5125c66d36047a845cdc45e..17151ae397e69f66ce8496d6de88bb8457355c8a 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -5085,13 +5085,14 @@ public abstract class Entity
+@@ -5084,13 +5084,14 @@ public abstract class Entity
      // If we have to worry about whether the entity may not teleport,
      // we need to first search, then report back, ...
      protected void findOrCreatePortalAsync(ServerLevel origin, BlockPos originPortal, ServerLevel destination, PortalType type,
@@ -72,7 +72,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
                      // Luminol start - Add missing teleportation apis
                      final org.bukkit.Location orginalPortalLocation = io.papermc.paper.util.MCUtil.toLocation(origin, originPortal);
                      final org.bukkit.Location targetPortalLocation = io.papermc.paper.util.MCUtil.toLocation(destination, targetPos);
-@@ -5130,7 +5131,7 @@ public abstract class Entity
+@@ -5129,7 +5130,7 @@ public abstract class Entity
                          }
                      );
                  } else {
@@ -81,7 +81,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
                      // Luminol start - Add missing teleportation apis
                      final org.bukkit.Location orginalPortalLocation = io.papermc.paper.util.MCUtil.toLocation(origin, originPortal);
                      final org.bukkit.Location targetPortalLocation = io.papermc.paper.util.MCUtil.toLocation(destination, spawnPos);
-@@ -5192,14 +5193,21 @@ public abstract class Entity
+@@ -5191,14 +5192,21 @@ public abstract class Entity
  
                  boolean destinationIsNether = destination.getTypeKey() == net.minecraft.world.level.dimension.LevelStem.NETHER;
  
@@ -106,7 +106,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
                  // Luminol start - Add missing teleportation apis
                  final org.bukkit.Location orginalPortalLocation = io.papermc.paper.util.MCUtil.toLocation(origin, originPortal);
                  final org.bukkit.Location targetPortalLocation = io.papermc.paper.util.MCUtil.toLocation(destination, targetPos);
-@@ -5264,6 +5272,11 @@ public abstract class Entity
+@@ -5263,6 +5271,11 @@ public abstract class Entity
                              );
                          }
  
@@ -118,7 +118,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
                          // no portal found - create one
                          destination.moonrise$loadChunksAsync(
                              targetPos, portalCreateRadius + 32,
-@@ -5341,6 +5354,54 @@ public abstract class Entity
+@@ -5340,6 +5353,54 @@ public abstract class Entity
  
      }
  
@@ -173,7 +173,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
      protected boolean portalToAsync(ServerLevel destination, BlockPos portalPos, boolean takePassengers,
                                      PortalType type, java.util.function.Consumer<Entity> teleportComplete) {
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot portal entity async");
-@@ -5404,9 +5465,36 @@ public abstract class Entity
+@@ -5403,9 +5464,36 @@ public abstract class Entity
          }
          // Luminol end
  
@@ -212,7 +212,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
          // Kaiiju end
          Vec3 initialPosition = this.position();
          ChunkPos initialPositionChunk = new ChunkPos(
-@@ -5415,7 +5503,7 @@ public abstract class Entity
+@@ -5414,7 +5502,7 @@ public abstract class Entity
          );
          // Luminol start - Level hot load/unload apis
          // let's acquire read reference first
@@ -221,7 +221,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
              // failed, destination is under unloading process
              if (acquiredIngressController != null) {
                  acquiredIngressController.refund(acquiredIngressTokens, acquiredIngressEntityCount); // Lophine - destination-driven portal backpressure
-@@ -5431,15 +5519,15 @@ public abstract class Entity
+@@ -5430,15 +5518,15 @@ public abstract class Entity
  
          for (EntityTreeNode node : fullPassengerTree) {
              node.root.preChangeDimension();
@@ -242,7 +242,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
                      if (teleportComplete != null) teleportComplete.accept(null);
                  });
  
-@@ -5447,7 +5535,8 @@ public abstract class Entity
+@@ -5446,7 +5534,8 @@ public abstract class Entity
      }
      private void carpetBeginPortalAfterRemoval(ServerLevel originWorld, ServerLevel destination, Vec3 initialPosition,
          ChunkPos initialPositionChunk, EntityTreeNode passengerTree, List<EntityTreeNode> fullPassengerTree, boolean takePassengers,
@@ -252,7 +252,7 @@ index 367b9db204ae9a4125604abb11c70d56ed764bfd..0a2723806a51f254d0f9a2bfdecceae2
          // ensure the region is always ticking in case of a shutdown
          // otherwise, the shutdown will not be able to complete the shutdown as it requires a ticking region
          Long teleportHoldId = Long.valueOf(TELEPORT_HOLD_TICKET_GEN.getAndIncrement());
-@@ -5517,7 +5606,7 @@ public abstract class Entity
+@@ -5516,7 +5605,7 @@ public abstract class Entity
          }));
  
  

@@ -115,7 +115,7 @@ index 9cac91e27f847805e396195f1999f245229903f7..1bbb6d5f7480a2780061a0a42fde6a54
                      + (sample.isEmpty() ? "" : "{" + String.join(", ", sample)
                      + (open.size() > sample.size() ? ", ..." : "") + "}")
 diff --git a/src/main/java/carpet/script/external/ScarpetNativeWork.java b/src/main/java/carpet/script/external/ScarpetNativeWork.java
-index 745a5df6f72d3008ae34d68a31b2621e85257795..5a652469f691a39d68bbdad9cb613a79b70af5c5 100644
+index e0a0590ac7712c39f4c591cc8b29d3a5ca25424a..1c85b9190bc1b28c8d7566ee93517f125ac3487a 100644
 --- a/src/main/java/carpet/script/external/ScarpetNativeWork.java
 +++ b/src/main/java/carpet/script/external/ScarpetNativeWork.java
 @@ -262,6 +262,7 @@ public final class ScarpetNativeWork {
