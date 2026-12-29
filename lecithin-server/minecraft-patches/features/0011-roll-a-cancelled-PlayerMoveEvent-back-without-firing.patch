@@ -33,10 +33,10 @@ has the same Paper ground truth and the same shape.
 Kill switch: event-config.move-rollback-without-teleport=false.
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 6d31ca67e8c4a6e818276cab7fd8c7e29542246e..bc314181337207ee7ec1e21274faba5d966f16c0 100644
+index 8b885ce396a824215e0a75164fb6f41032723c03..9fe12aa2869fd3416e956157af6623bf3be47789 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -769,7 +769,14 @@ public class ServerGamePacketListenerImpl
+@@ -773,7 +773,14 @@ public class ServerGamePacketListenerImpl
  
                      // If the event is cancelled we move the player back to their old location.
                      if (event.isCancelled()) {
@@ -51,7 +51,7 @@ index 6d31ca67e8c4a6e818276cab7fd8c7e29542246e..bc314181337207ee7ec1e21274faba5d
                          return;
                      }
  
-@@ -1894,7 +1901,14 @@ public class ServerGamePacketListenerImpl
+@@ -1901,7 +1908,14 @@ public class ServerGamePacketListenerImpl
  
                          // If the event is cancelled we move the player back to their old location.
                          if (event.isCancelled()) {

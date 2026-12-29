@@ -38,17 +38,18 @@ index 2c3ae6d8c2214f87980c434578f97a64a78b1288..a3f52b393e128023c71e75e75967a26f
 +    // Lecithin end - run player-owned reload work on the player's own owner
  }
 diff --git a/net/minecraft/world/item/crafting/RecipeManager.java b/net/minecraft/world/item/crafting/RecipeManager.java
-index 6f4c1f4f357f627a8353ad7b08978b89031db85d..519e731c46702ed3fdacbaa98197ccb3545271a3 100644
+index a6a1da796040d0b22d9c8c964c5b5a89218fda0e..eec36588b45a9b5bceb5a63f7e311ae00436a1a0 100644
 --- a/net/minecraft/world/item/crafting/RecipeManager.java
 +++ b/net/minecraft/world/item/crafting/RecipeManager.java
-@@ -206,8 +206,28 @@ public class RecipeManager implements RecipeAccess {
-         this.finalizeRecipeLoading(this.enabledFlags);
+@@ -206,10 +206,30 @@ public class RecipeManager implements RecipeAccess {
+         final FeatureFlagSet flags = this.enabledFlags;
+         this.refreshRecipeData(flags);
+         if (flags != null) {
+-            net.minecraft.server.MinecraftServer.getServer().getPlayerList().reloadResources();
++            this.carpetTellPlayers(); // Lecithin - tell players once per global tick
          }
-         // Lecithin end - rebuilt under this manager's monitor, read by region threads without it
--        net.minecraft.server.MinecraftServer.getServer().getPlayerList().reloadResources();
-+        this.carpetTellPlayers();
-+    }
-+
+     }
+ 
 +    // Lecithin start - tell players once per global tick
 +    private final java.util.concurrent.atomic.AtomicBoolean carpetPlayersToldQueued = new java.util.concurrent.atomic.AtomicBoolean();
 +
@@ -66,8 +67,9 @@ index 6f4c1f4f357f627a8353ad7b08978b89031db85d..519e731c46702ed3fdacbaa98197ccb3
 +                LOGGER.error("Could not tell players about changed recipes", failure);
 +            }
 +        });
-     }
++    }
 +    // Lecithin end - tell players once per global tick
- 
-     public synchronized void finalizeRecipeLoading(final FeatureFlagSet enabledFlags) { // Lecithin - rebuilt under this manager's monitor, read by region threads without it
++
+     public void finalizeRecipeLoading(final FeatureFlagSet enabledFlags) {
          this.enabledFlags = enabledFlags;
+         // CraftBukkit end

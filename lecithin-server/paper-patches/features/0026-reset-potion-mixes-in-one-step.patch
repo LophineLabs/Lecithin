@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TinyYana <yanasakuranight@gmail.com>
+Date: Tue, 29 Dec 2026 22:07:31 +0800
+Subject: [PATCH] reset potion mixes in one step
+
+The reset removed brewing recipes from one index and then cleared the other. A mix added by another
+owner in between stayed in the first index only. Collect the registered recipes first and replace the
+type in one step.
+
+diff --git a/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java b/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java
+index 4e998a422c8420134e90f37a77815a8cfd37831d..378843393a644b9571dc26d9652619b67ac526cc 100644
+--- a/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java
++++ b/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java
+@@ -7,7 +7,6 @@ import net.minecraft.core.HolderLookup;
+ import net.minecraft.core.RegistryAccess;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.server.MinecraftServer;
+-import net.minecraft.world.item.crafting.BrewingRecipe;
+ import net.minecraft.world.item.crafting.RecipeHolder;
+ import net.minecraft.world.item.crafting.RecipeManager;
+ import net.minecraft.world.item.crafting.RecipeType;
+@@ -53,19 +52,17 @@ public class PaperPotionBrewer implements PotionBrewer {
+         final RecipeManager recipeManager = this.server.getRecipeManager();
+         final RegistryAccess registryAccess = this.server.registryAccess();
+ 
+-        final Collection<RecipeHolder<BrewingRecipe>> brewingRecipes = recipeManager.recipes.byType(RecipeType.BREWING);
+-
+-        // Completely clear brewing recipes.
+-        brewingRecipes.forEach(recipe -> recipeManager.recipes.byKey.remove(recipe.id()));
+-        brewingRecipes.clear();
+-
++        // Lecithin start - replace brewing recipes in one step: another owner may add one meanwhile
+         // Restore recipe manager state for brewing from registries.
++        final java.util.List<RecipeHolder<?>> registered = new java.util.ArrayList<>();
+         registryAccess.get(Registries.RECIPE)
+             .map(Holder.Reference::value)
+             .stream()
+             .flatMap(HolderLookup::listElements)
+             .filter(recipe -> recipe.value().getType() == RecipeType.BREWING)
+-            .forEach(recipe -> recipeManager.recipes.addRecipe(new RecipeHolder<>(recipe.key(), recipe.value())));
++            .forEach(recipe -> registered.add(new RecipeHolder<>(recipe.key(), recipe.value())));
++        recipeManager.recipes.replaceRecipes(RecipeType.BREWING, registered);
++        // Lecithin end - replace brewing recipes in one step: another owner may add one meanwhile
+         recipeManager.finalizeRecipeLoading();
+     }
+ }
