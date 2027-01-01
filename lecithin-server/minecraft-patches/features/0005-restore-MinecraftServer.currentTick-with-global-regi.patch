@@ -31,7 +31,7 @@ index c7f680deb7351b19d6aecf1f7c311bf104d8c47c..e9dc81537a3faad06bdb6f942bb3d9c9
          // Luminol start - Add a config to enable tick command
          if (fun.bm.lophine.carpet.config.modules.GeneralCompatConfig.tickCommandEnabled()) { // Lophine - redirect
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 1f1ba7cd43f5b3caaadf5646584353f7d1477a4e..63083829e4bb9293368dcf42b8c1ee24ef86db79 100644
+index 27cfd8cd7b0a746b94b4e92ed7dcbd8b603c9771..c43ddcebe88d30b710c3b65c8b23b0dee6dd897f 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -315,7 +315,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa

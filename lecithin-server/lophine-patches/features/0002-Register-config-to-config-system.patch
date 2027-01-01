@@ -5,10 +5,10 @@ Subject: [PATCH] Register config to config system
 
 
 diff --git a/src/main/java/me/earthme/luminol/config/ConfigManager.java b/src/main/java/me/earthme/luminol/config/ConfigManager.java
-index 0e3d822249584c963cfcbdf9536520b218b04b6f..20d6ffdf4538a607666518c031d41411eeebdb16 100644
+index ddc4a024da6e806d77048ee279efe80fd638a050..d76c191e93c63111aacb9f8093aefd8b1d5d74fd 100644
 --- a/src/main/java/me/earthme/luminol/config/ConfigManager.java
 +++ b/src/main/java/me/earthme/luminol/config/ConfigManager.java
-@@ -44,6 +44,7 @@ public class ConfigManager {
+@@ -64,6 +64,7 @@ public class ConfigManager {
                  false
          ));
          // Lophine end - add carpet config
